@@ -30,6 +30,11 @@ public class ExpedienteDetalleViewModel
     [BindNever] public DocumentPreviewDto? VistaPrevia { get; private set; }
     [BindNever] public string? Mensaje { get; set; }
 
+    [BindNever]
+    public VistaPreviaViewModel? Dialogo => VistaPrevia is null
+        ? null
+        : new(VistaPrevia, Documentos.FirstOrDefault(d => d.Seleccionado), Mensaje);
+
     /// <param name="puedeMarcar">El usuario tiene la política Capture; el estatus se revisa aquí.</param>
     public ExpedienteDetalleViewModel Completar(
         ExpedienteReviewDto review, DocumentPreviewDto? vistaPrevia, bool puedeMarcar, TimeZoneInfo zonaHoraria)
