@@ -222,6 +222,27 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
         html.ShouldContain("modal show d-block");
         html.ShouldContain($"src=\"/Expedientes/Archivo/{FacturaId}\"");
         html.ShouldContain("loading=\"lazy\"");
+        html.ShouldNotContain("name=\"Estado\"");   // el Glosador solo consulta, también en el diálogo
+    }
+
+    [Theory]
+    [InlineData(RolesEnum.CAPTURADOR)]
+    [InlineData(RolesEnum.ADMINISTRADOR)]
+    public async Task Detalle_ConVistaPrevia_SeMarcaDesdeElDialogo(RolesEnum role)
+    {
+        GivenReferencia();
+        _service.GetPreviewAsync(FacturaId, Arg.Any<CancellationToken>())
+            .Returns(new DocumentPreviewDto(FacturaId, ReferenciaId, "factura.pdf", DocumentPreviewKindEnum.Pdf, null));
+
+        var html = await HtmlAsync(await ClientAs(role).GetAsync($"{DetalleUrl}?documento={FacturaId}", _ct));
+
+        var dialogo = html[html.IndexOf("modal show d-block", StringComparison.Ordinal)..];
+        dialogo.ShouldContain("modal-footer");
+        dialogo.ShouldContain($"name=\"DocumentoMarcado\" value=\"{FacturaId}\"");
+        dialogo.ShouldContain($"name=\"Documento\" value=\"{FacturaId}\"");   // tras marcar, la vista previa sigue abierta
+        // El renglón del documento abierto no repite el formulario: habría dos id="nota-11".
+        Regex.Count(html, $"id=\"nota-{FacturaId}\"").ShouldBe(1);
+        Regex.Count(html, "value=\"CORRECTO\"").ShouldBe(1);
     }
 
     [Fact]
@@ -293,12 +314,12 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
     // ------------------------------------------------------------------ Marcar (POST)
 
     // GET + POST con la misma sesión: el POST lleva el token del formulario y la cookie de antiforgery de ese GET.
-    private async Task<HttpResponseMessage> PostMarcaAsync(string estado, string nota = "")
+    private async Task<HttpResponseMessage> PostMarcaAsync(string estado, string nota = "", int? documentoAbierto = null)
     {
         var client = ClientAs(role: null);
         var session = $"{AuthCookie.Name}={factory.CreateToken(RolesEnum.CAPTURADOR, UserId).AccessToken}";
 
-        var get = new HttpRequestMessage(HttpMethod.Get, DetalleUrl);
+        var get = new HttpRequestMessage(HttpMethod.Get, documentoAbierto is null ? DetalleUrl : $"{DetalleUrl}?documento={documentoAbierto}");
         get.Headers.Add("Cookie", session);
         var page = await client.SendAsync(get, _ct);
         var html = await page.Content.ReadAsStringAsync(_ct);
@@ -312,7 +333,8 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
                 ["__RequestVerificationToken"] = token,
                 ["DocumentoMarcado"] = FacturaId.ToString(),
                 ["Estado"] = estado,
-                ["Nota"] = nota
+                ["Nota"] = nota,
+                ["Documento"] = documentoAbierto?.ToString() ?? ""
             })
         };
         post.Headers.Add("Cookie", $"{session}; {antiforgery}");
@@ -385,5 +407,33 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         html.ShouldContain("ya no está en revisión");
         html.ShouldContain("R-000007");
+    }
+
+    [Fact]
+    public async Task Marcar_DesdeLaVistaPrevia_RegresaConElDialogoAbierto()
+    {
+        GivenReferencia();
+        _service.MarkAsync(Arg.Any<ReviewDocumentDto>(), Arg.Any<CancellationToken>())
+            .Returns(new ExpedienteStatusDto(ReferenciaId, ReferenciaStatusEnum.EXPEDIENTE_COMPLETO, [], [], true, StatusChanged: true));
+
+        var response = await PostMarcaAsync("CORRECTO", documentoAbierto: FacturaId);
+
+        response.Headers.Location!.ToString().ShouldBe($"{DetalleUrl}?documento={FacturaId}");
+    }
+
+    [Fact]
+    public async Task Marcar_ErrorDeNegocioConLaVistaPreviaAbierta_ElMensajeSaleEnElDialogo()
+    {
+        GivenReferencia();
+        _service.GetPreviewAsync(FacturaId, Arg.Any<CancellationToken>())
+            .Returns(new DocumentPreviewDto(FacturaId, ReferenciaId, "factura.pdf", DocumentPreviewKindEnum.Pdf, null));
+        _service.MarkAsync(Arg.Any<ReviewDocumentDto>(), Arg.Any<CancellationToken>())
+            .Returns<ExpedienteStatusDto>(_ => throw new ExpedienteNotInReviewException());
+
+        var html = await HtmlAsync(await PostMarcaAsync("ERROR", documentoAbierto: FacturaId));
+
+        var dialogo = html.IndexOf("modal show d-block", StringComparison.Ordinal);
+        dialogo.ShouldBeGreaterThan(0);
+        html.IndexOf("ya no está en revisión", StringComparison.Ordinal).ShouldBeGreaterThan(dialogo);
     }
 }

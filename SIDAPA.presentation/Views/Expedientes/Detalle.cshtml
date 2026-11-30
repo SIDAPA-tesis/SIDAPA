@@ -25,13 +25,17 @@
         · Capturador: @(r.CapturadorName ?? "sin asignar")
     </p>
 
-    @if (Model.Mensaje is not null)
+    @* Con la vista previa abierta, el diálogo pinta estos avisos: aquí quedarían bajo el fondo del modal. *@
+    @if (Model.Dialogo is null)
     {
-        <div class="alert alert-success" role="status">@Model.Mensaje</div>
-    }
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        @if (Model.Mensaje is not null)
+        {
+            <div class="alert alert-success" role="status">@Model.Mensaje</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        }
     }
     @if (!Model.EnRevision)
     {
@@ -88,7 +92,7 @@
     </div>
 </div>
 
-@if (Model.VistaPrevia is { } vistaPrevia)
+@if (Model.Dialogo is { } dialogo)
 {
-    <partial name="_VistaPrevia" model="vistaPrevia" />
+    <partial name="_VistaPrevia" model="dialogo" />
 }

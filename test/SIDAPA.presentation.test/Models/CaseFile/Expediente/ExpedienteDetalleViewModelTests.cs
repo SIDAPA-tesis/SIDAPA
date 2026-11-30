@@ -68,8 +68,31 @@ public class ExpedienteDetalleViewModelTests
         documento.VistaPreviaAbierta.ShouldBe(11);
     }
 
+    [Fact]
+    public void Dialogo_SinVistaPrevia_NoSeAbre()
+    {
+        var model = new ExpedienteDetalleViewModel().Completar(Review(ReferenciaStatusEnum.EN_REVISION), null, true, Mexico);
+
+        model.Dialogo.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogo_ConVistaPrevia_LlevaElDocumentoAbiertoYLaConfirmacion()
+    {
+        var propia = new DocumentPreviewDto(11, ReferenciaId: 7, "lista.xlsx", DocumentPreviewKindEnum.Spreadsheet, null);
+
+        var model = new ExpedienteDetalleViewModel().Completar(Review(ReferenciaStatusEnum.EN_REVISION), propia, true, Mexico);
+        model.Mensaje = "Documento marcado como Correcto.";
+
+        var dialogo = model.Dialogo.ShouldNotBeNull();
+        dialogo.Archivo.ShouldBe(propia);
+        dialogo.Documento.ShouldNotBeNull().Id.ShouldBe(11);
+        dialogo.Documento.PuedeMarcar.ShouldBeTrue();
+        dialogo.Mensaje.ShouldBe("Documento marcado como Correcto.");
+    }
+
     [Theory]
-    [InlineData(true, 0, "Todos los documentos obligatorios están correctos: la referencia pasó a Expediente completo.")]
+    [InlineData(true, 0,"Todos los documentos obligatorios están correctos: la referencia pasó a Expediente completo.")]
     [InlineData(false, 0, "Documento marcado como Con error.")]
     [InlineData(false, 1, "Documento marcado como Con error. Falta 1 documento obligatorio por marcar como correcto.")]
     [InlineData(false, 2, "Documento marcado como Con error. Faltan 2 documentos obligatorios por marcar como correctos.")]

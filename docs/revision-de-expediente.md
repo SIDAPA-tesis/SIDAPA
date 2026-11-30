@@ -59,6 +59,12 @@ POST termina en `/Auth/Denied`.
 Todas las respuestas llevan `X-Content-Type-Options: nosniff` y `Cache-Control: private, no-store`. El diálogo es un
 `modal show` que pinta el servidor y se cierra con una liga, sin JavaScript.
 
+**Marcar desde la vista previa (SCRUM-54):** el pie del diálogo trae el mismo formulario que el renglón
+(`_MarcarDocumento.cshtml`), así que el Capturador revisa y marca sin cerrar el archivo. El POST lleva `Documento` y
+regresa con el diálogo abierto; la confirmación y los errores de negocio salen dentro del diálogo, porque los de la
+página quedarían bajo el fondo del modal. Mientras el diálogo está abierto, el renglón de ese documento no repite el
+formulario (habría dos `id="nota-…"`). El Glosador ve el diálogo sin pie.
+
 ## Pruebas
 
 | Proyecto | Clase |

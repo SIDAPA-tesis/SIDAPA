@@ -1,0 +1,18 @@
+@model DocumentoRecibidoViewModel
+
+<form class="d-flex flex-wrap gap-2 flex-grow-1" method="post" asp-action="Detalle" asp-route-id="@Model.ReferenciaId">
+    <input type="hidden" name="DocumentoMarcado" value="@Model.Id" />
+    <input type="hidden" name="Documento" value="@Model.VistaPreviaAbierta" />
+    <label class="visually-hidden" for="nota-@Model.Id">Observación de @Model.Tipo</label>
+    <input id="nota-@Model.Id" class="form-control form-control-sm w-auto flex-grow-1" type="text" name="Nota"
+           value="@Model.Nota" maxlength="@DocumentReviewRule.MaxNoteLength"
+           placeholder="Observación si falta o tiene error" />
+    @foreach (var marca in DocumentoRecibidoViewModel.Marcas)
+    {
+        var actual = marca == Model.Estado;
+        var color = marca.ColorBootstrap();
+        <button type="submit" name="Estado" value="@marca"
+                class="btn btn-sm @(actual ? "btn-" + color : "btn-outline-" + color)"
+                aria-pressed="@(actual ? "true" : "false")">@marca.Etiqueta()</button>
+    }
+</form>
