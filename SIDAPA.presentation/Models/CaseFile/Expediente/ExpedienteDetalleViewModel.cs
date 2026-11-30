@@ -49,7 +49,9 @@ public class ExpedienteDetalleViewModel
                 d.Id == VistaPrevia?.DocumentId, PuedeMarcar, VistaPrevia?.DocumentId, d.Note))
             .ToList();
 
-        Requisitos = review.Checklist.Select(RequisitoExpedienteViewModel.Desde).ToList();
+        Requisitos = review.Checklist
+            .Select(c => RequisitoExpedienteViewModel.Desde(c, review.Detail.Id, VistaPrevia?.DocumentId))
+            .ToList();
         Obligatorios = review.Checklist.Count(c => c.IsMandatory);
         ObligatoriosCorrectos = review.Checklist.Count(c => c.IsMandatory && c.Status == DocumentStatusEnum.CORRECTO);
         return this;

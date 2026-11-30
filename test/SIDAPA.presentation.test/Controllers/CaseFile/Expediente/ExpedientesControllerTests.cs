@@ -70,7 +70,7 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
                     2048, DocumentStatusEnum.RECIBIDO, "Cliente demo", new DateTime(2026, 11, 23, 16, 5, 0), "Sin firma del proveedor")],
                 [new RequiredDocumentDto(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", true),
                  new RequiredDocumentDto(POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", false)]),
-            [new ChecklistItemDto(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", true, DocumentStatusEnum.RECIBIDO),
+            [new ChecklistItemDto(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", true, DocumentStatusEnum.RECIBIDO, FacturaId),
              new ChecklistItemDto(POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", false, DocumentStatusEnum.FALTANTE)],
             CanBeReviewed: status is ReferenciaStatusEnum.RECIBIDA or ReferenciaStatusEnum.EN_REVISION));
 
@@ -147,6 +147,17 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
         html.ShouldContain("Observación:</span> Sin firma del proveedor");
         html.ShouldContain("name=\"Nota\"");
         html.ShouldContain("maxlength=\"300\"");
+    }
+
+    [Fact]
+    public async Task Detalle_RequisitoConArchivo_TraeLigaDeVistaPreviaYElQueNoLlegoNo()
+    {
+        GivenReferencia();
+
+        var html = await HtmlAsync(await ClientAs(RolesEnum.GLOSADOR).GetAsync(DetalleUrl, _ct));
+
+        html.ShouldContain($"aria-label=\"Vista previa de Factura comercial\" href=\"{DetalleUrl}?documento={FacturaId}\"");
+        html.ShouldNotContain("Vista previa de Póliza de seguro");
     }
 
     [Fact]

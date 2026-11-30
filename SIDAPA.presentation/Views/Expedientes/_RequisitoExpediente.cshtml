@@ -1,9 +1,17 @@
 @model RequisitoExpedienteViewModel
 
-<li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+<li class="list-group-item d-flex justify-content-between align-items-start gap-2 @(Model.Seleccionado ? "bg-body-tertiary" : null)"
+    aria-current="@(Model.Seleccionado ? "true" : null)">
     <div class="overflow-hidden">
         <p class="mb-0">@Model.Nombre</p>
         <p class="small text-body-secondary mb-0">@(Model.Obligatorio ? "Obligatorio" : "Opcional")</p>
     </div>
-    <span class="badge rounded-pill text-bg-@Model.Color">@Model.Etiqueta</span>
+    <div class="d-flex flex-column align-items-end gap-1 text-nowrap">
+        <span class="badge rounded-pill text-bg-@Model.Color">@Model.Etiqueta</span>
+        @if (Model.DocumentoId is { } documento)
+        {
+            <a class="small" asp-action="Detalle" asp-route-id="@Model.ReferenciaId" asp-route-documento="@documento"
+               aria-label="Vista previa de @Model.Nombre">Vista previa</a>
+        }
+    </div>
 </li>

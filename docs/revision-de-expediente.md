@@ -29,6 +29,9 @@ POST termina en `/Auth/Denied`.
 - **Estado de cada renglón** (`ExpedienteRule.ChecklistStatus`): si no hay archivo, sale Faltante. Si hay varios
   archivos del mismo tipo, gana el mejor en este orden: Correcto > Recibido (por revisar) > Con error > Faltante.
   Un opcional sin archivo se pinta "No recibido" en gris.
+- **Vista previa desde la lista de verificación:** cada renglón con archivo trae una liga "Vista previa" que abre el
+  archivo que decide su estado (`ChecklistItemDto.DocumentId`); si varios empatan, el más reciente. Sin archivo no hay
+  liga. El renglón del documento abierto se resalta igual que en la columna de documentos recibidos.
 - **Cuándo se marca** (`DocumentReviewRule`): solo en **Recibida** o **En revisión**. En cualquier otro estatus el
   detalle queda de solo consulta y el POST lanza `ExpedienteNotInReviewException`. `RECIBIDO` no es una marca válida.
 - **Cambios de estatus** (`ExpedienteReviewService.MarkAsync`):
