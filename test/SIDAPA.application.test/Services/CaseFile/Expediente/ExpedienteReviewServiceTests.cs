@@ -256,6 +256,21 @@ public class ExpedienteReviewServiceTests
     }
 
     [Fact]
+    public async Task GetAsync_CadaRenglonApuntaAlArchivoQueDecideSuEstado()
+    {
+        var anterior = Document(1, FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, CORRECTO);
+        var reciente = Document(2, FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, CORRECTO) with { UploadedAt = anterior.UploadedAt.AddHours(1) };
+        _expedientes.GetDetailAsync(ReferenciaId, Arg.Any<CancellationToken>()).Returns(Detail(EN_REVISION,
+            [anterior, reciente, Document(3, DOCUMENTO_TRANSPORTE, ERROR), Document(4, DOCUMENTO_TRANSPORTE, RECIBIDO)],
+            [Required(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, true), Required(DOCUMENTO_TRANSPORTE, true), Required(LISTA_EMPAQUE, true)]));
+
+        var review = (await _service.GetAsync(ReferenciaId, _ct)).ShouldNotBeNull();
+
+        // Factura: empatan dos correctos y gana el más reciente. Transporte: el recibido le gana al rechazado. Lista: no llegó.
+        review.Checklist.Select(c => c.DocumentId).ShouldBe([2, 4, null]);
+    }
+
+    [Fact]
     public async Task GetAsync_ExpedienteCompleto_YaNoSePuedeRevisar()
     {
         _expedientes.GetDetailAsync(ReferenciaId, Arg.Any<CancellationToken>()).Returns(Detail(EXPEDIENTE_COMPLETO, [], []));

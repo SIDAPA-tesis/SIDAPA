@@ -84,11 +84,24 @@ public class ExpedienteDetalleViewModelTests
     [Fact]
     public void Requisito_OpcionalSinArchivo_NoSePintaComoFaltante()
     {
-        var opcional = RequisitoExpedienteViewModel.Desde(new(POLIZA_SEGURO_TRANSPORTE, "Póliza", false, FALTANTE));
-        var obligatorio = RequisitoExpedienteViewModel.Desde(new(LISTA_EMPAQUE, "Lista", true, FALTANTE));
+        var opcional = RequisitoExpedienteViewModel.Desde(new(POLIZA_SEGURO_TRANSPORTE, "Póliza", false, FALTANTE), 7, null);
+        var obligatorio = RequisitoExpedienteViewModel.Desde(new(LISTA_EMPAQUE, "Lista", true, FALTANTE), 7, null);
 
         (opcional.Etiqueta, opcional.Color).ShouldBe(("No recibido", "secondary"));
         (obligatorio.Etiqueta, obligatorio.Color).ShouldBe(("Faltante", "warning"));
+    }
+
+    [Fact]
+    public void Completar_VistaPreviaAbierta_ResaltaElRequisitoDeEseArchivo()
+    {
+        var propia = new DocumentPreviewDto(11, ReferenciaId: 7, "lista.xlsx", DocumentPreviewKindEnum.Spreadsheet, null);
+
+        var model = new ExpedienteDetalleViewModel().Completar(Review(ReferenciaStatusEnum.EN_REVISION,
+                new(LISTA_EMPAQUE, "Lista", true, RECIBIDO, DocumentId: 11),
+                new(POLIZA_SEGURO_TRANSPORTE, "Póliza", false, FALTANTE)),
+            propia, true, Mexico);
+
+        model.Requisitos.Select(r => (r.ReferenciaId, r.DocumentoId, r.Seleccionado)).ShouldBe([(7, 11, true), (7, null, false)]);
     }
 
     [Theory]

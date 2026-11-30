@@ -37,7 +37,15 @@ public class ExpedienteReviewService(
 
         var received = detail.Documents.Select(d => (d.Type, d.Status)).ToList();
         var checklist = detail.RequiredDocuments
-            .Select(r => new ChecklistItemDto(r.Type, r.Name, r.IsMandatory, ExpedienteRule.ChecklistStatus(r.Type, received)))
+            .Select(r =>
+            {
+                var status = ExpedienteRule.ChecklistStatus(r.Type, received);
+                // La liga de vista previa del renglón abre el archivo que decide su estado; si empatan, el más reciente.
+                var document = detail.Documents
+                    .Where(d => d.Type == r.Type && d.Status == status)
+                    .MaxBy(d => d.UploadedAt);
+                return new ChecklistItemDto(r.Type, r.Name, r.IsMandatory, status, document?.Id);
+            })
             .ToList();
 
         return new ExpedienteReviewDto(detail, checklist, DocumentReviewRule.CanReview(detail.Status));

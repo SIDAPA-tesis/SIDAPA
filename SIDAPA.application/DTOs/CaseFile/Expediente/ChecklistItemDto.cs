@@ -2,4 +2,5 @@ using SIDAPA.domain.Enums.Core;
 
 namespace SIDAPA.application.DTOs.CaseFile.Expediente;
 
-public record ChecklistItemDto(DocumentTypeEnum Type, string Name, bool IsMandatory, DocumentStatusEnum Status);
+/// <param name="DocumentId">El archivo que decide <paramref name="Status"/>; null si no llegó ninguno de ese tipo.</param>
+public record ChecklistItemDto(DocumentTypeEnum Type, string Name, bool IsMandatory, DocumentStatusEnum Status, int? DocumentId = null);
