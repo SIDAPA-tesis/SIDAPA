@@ -21,7 +21,7 @@ propias referencias.
 | Tipo de operación* | Solo **Importación** por ahora (`ArrivalNoticeRule.AllowedOperationTypes`). |
 | Fecha estimada de arribo* | Obligatoria. |
 | Aduana de arribo* | Clave vigente del Apéndice 1 (`cat_aduana_seccion`). |
-| Documentos* | Al menos 1; hasta 5 renglones. PDF/XML/XLS/XLSX, máximo 20 MB cada uno; se revisa también el contenido (firma del archivo), así que un `.exe` renombrado a `.pdf` se rechaza. Cada archivo lleva su tipo (`cat_tipo_documento`). |
+| Documentos* | Al menos 1; hasta 5 renglones. PDF/XML/XLS/XLSX, máximo 20 MB cada uno; se revisa también el contenido (firma del archivo), así que un `.exe` renombrado a `.pdf` se rechaza. Cada archivo lleva su tipo de documento (ver "Selector de tipo de documento"). |
 | Observaciones | Opcional, máximo 500 caracteres. |
 
 ## Flujo (`ArrivalNoticeService.CreateAsync`)
@@ -41,11 +41,24 @@ Los errores de negocio son excepciones de dominio (`FileTypeNotAllowedException`
 - 20 MB por archivo (`DocumentFileRule.maxSizeInBytes`), validado en application.
 - 110 MB por petición (`[RequestSizeLimit]` + `[RequestFormLimits]` en `AvisosController`): 5 archivos de 20 MB más los campos.
 
+## Selector de tipo de documento (SCRUM-47)
+
+Cada renglón tiene un `<select>` con los documentos de la lista de verificación del tipo de operación
+(`cat_documento_requerido` con clave de pedimento vacía, vía `CatalogRepository.GetDocumentTypesAsync`), en dos grupos:
+**Obligatorios para el expediente** (factura, lista de empaque, documento de transporte) y **Otros documentos**
+(certificado de origen, RRNA/NOM, ficha técnica, póliza de seguro…). No aparecen los documentos del expediente del
+cliente (constancia fiscal, 32-D, acta constitutiva, identificación, domicilio, encargo conferido): se entregan una vez,
+no en cada aviso. Los dos primeros renglones llegan con factura y B/L ya elegidos.
+
+- Archivo sin tipo: el ViewModel (`IValidatableObject`) responde `Indica qué documento es "bl.pdf".` y `avisos.js`
+  marca el selector antes de enviar, porque tras un error del servidor el navegador no vuelve a llenar los archivos.
+- Tipo que el selector no ofrece (POST armado a mano): `ArrivalNoticeService` lanza `InvalidDocumentTypeException`.
+
 ## Arrastrar y soltar
 
 El formulario funciona sin JavaScript (POST normal). `wwwroot/js/avisos.js` agrega la zona para arrastrar y soltar,
-que acomoda cada archivo en el primer renglón libre, y revisa extensión y tamaño en el navegador para avisar antes de
-enviar. La validación que cuenta es la del servidor.
+que acomoda cada archivo en el primer renglón libre, y revisa extensión, tamaño y que cada archivo tenga su tipo de
+documento en el navegador para avisar antes de enviar. La validación que cuenta es la del servidor.
 
 ## Datos de prueba (solo Development)
 

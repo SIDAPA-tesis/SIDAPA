@@ -27,8 +27,10 @@ public class ArrivalNoticeService(
         if (string.IsNullOrEmpty(aduanaCode) || !await catalogs.IsActiveAduanaAsync(aduanaCode, ct))
             throw new AduanaNotFoundException(aduanaCode);
 
+        // Solo los tipos que ofrece el selector: un POST armado a mano no cuela la constancia fiscal en un aviso.
+        var allowedTypes = (await catalogs.GetDocumentTypesAsync(notice.OperationType, ct)).Select(t => t.Id).ToHashSet();
         foreach (var file in notice.Files)
-            await ValidateFileAsync(file, ct);
+            await ValidateFileAsync(file, allowedTypes, ct);
 
         // 2. Referencia en RECIBIDA con su número único (secuencia de la BD) y su bitácora.
         var referencia = new ReferenciaEntity
@@ -67,12 +69,12 @@ public class ArrivalNoticeService(
     public Task<IReadOnlyList<ClientReferenciaDto>> GetClientPanelAsync(int clientId, CancellationToken ct = default) =>
         referencias.GetByClientAsync(clientId, ct);
 
-    public async Task<ArrivalNoticeCatalogsDto> GetCatalogsAsync(CancellationToken ct = default) =>
-        new(await catalogs.GetActiveAduanasAsync(ct), await catalogs.GetDocumentTypesAsync(ct));
+    public async Task<ArrivalNoticeCatalogsDto> GetCatalogsAsync(OperationTypeEnum operationType, CancellationToken ct = default) =>
+        new(await catalogs.GetActiveAduanasAsync(ct), await catalogs.GetDocumentTypesAsync(operationType, ct));
 
-    private async Task ValidateFileAsync(ArrivalNoticeFileDto file, CancellationToken ct)
+    private async Task ValidateFileAsync(ArrivalNoticeFileDto file, IReadOnlySet<DocumentTypeEnum> allowedTypes, CancellationToken ct)
     {
-        if (!Enum.IsDefined(file.DocumentType))
+        if (!allowedTypes.Contains(file.DocumentType))
             throw new InvalidDocumentTypeException();
 
         if (!file.Content.CanSeek)

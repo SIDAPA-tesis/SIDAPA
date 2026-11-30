@@ -1,7 +1,8 @@
 // Aviso de arribo (Views/Avisos/Nuevo.cshtml). Mejora progresiva: sin este archivo el formulario funciona igual
 // con los renglones de archivo y un POST normal. Aquí solo se agrega:
 //  - una zona para arrastrar y soltar que acomoda cada archivo en el primer renglón libre;
-//  - la revisión de extensión y tamaño en el navegador, para avisar antes de enviar y no perder los demás archivos.
+//  - la revisión de extensión, tamaño y tipo de documento en el navegador, para avisar antes de enviar y no perder
+//    los demás archivos.
 // La validación que cuenta es la del servidor (DocumentFileRule).
 (function () {
     "use strict";
@@ -48,6 +49,32 @@
             if (mensaje) entrada.value = "";
             mostrar(mensaje ? [mensaje] : []);
             marcar(entrada);
+        });
+    });
+
+    // Cada archivo necesita su tipo de documento; se marca el selector que falta en vez de enviar y perder los archivos.
+    form.addEventListener("submit", function (e) {
+        var mensajes = [];
+        var primero = null;
+
+        entradas.forEach(function (entrada) {
+            var tipo = entrada.closest("[data-avisos-renglon]").querySelector("[data-avisos-tipo]");
+            var falta = entrada.files.length > 0 && !tipo.value;
+            tipo.classList.toggle("is-invalid", falta);
+            if (!falta) return;
+            mensajes.push("Indica qué documento es \"" + entrada.files[0].name + "\".");
+            primero = primero || tipo;
+        });
+
+        if (!primero) return;
+        e.preventDefault();
+        mostrar(mensajes);
+        primero.focus();
+    });
+
+    form.querySelectorAll("[data-avisos-tipo]").forEach(function (tipo) {
+        tipo.addEventListener("change", function () {
+            if (tipo.value) tipo.classList.remove("is-invalid");
         });
     });
 

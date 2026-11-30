@@ -37,8 +37,11 @@ public class AvisosController(IArrivalNoticeService avisos, TimeProvider clock) 
     }
 
     [HttpGet]
-    public async Task<IActionResult> Nuevo(CancellationToken ct) =>
-        View(NuevoAvisoViewModel.Vacio().Completar(await avisos.GetCatalogsAsync(ct)));
+    public async Task<IActionResult> Nuevo(CancellationToken ct)
+    {
+        var model = NuevoAvisoViewModel.Vacio();
+        return View(model.Completar(await avisos.GetCatalogsAsync(model.TipoOperacion, ct)));
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -51,7 +54,7 @@ public class AvisosController(IArrivalNoticeService avisos, TimeProvider clock) 
             return Forbid();
 
         // Antes de cualquier error: si el filtro vuelve a pintar la vista, ya trae los catálogos.
-        model.Completar(await avisos.GetCatalogsAsync(ct));
+        model.Completar(await avisos.GetCatalogsAsync(model.TipoOperacion, ct));
 
         if (!ModelState.IsValid)
             return View(model);

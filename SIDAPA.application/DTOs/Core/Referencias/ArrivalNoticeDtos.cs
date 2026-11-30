@@ -34,8 +34,8 @@ public record ClientReferenciaDto(
 /// <summary>Opción del catálogo de aduanas (Apéndice 1).</summary>
 public record AduanaOptionDto(string Code, string Name);
 
-/// <summary>Opción del catálogo de tipos de documento (cat_tipo_documento).</summary>
-public record DocumentTypeOptionDto(DocumentTypeEnum Id, string Name);
+/// <summary>Tipo de documento que se acepta en el aviso (cat_documento_requerido del tipo de operación).</summary>
+public record DocumentTypeOptionDto(DocumentTypeEnum Id, string Name, bool IsMandatory);
 
 /// <summary>Catálogos que necesita el formulario del aviso de arribo.</summary>
 public record ArrivalNoticeCatalogsDto(IReadOnlyList<AduanaOptionDto> Aduanas, IReadOnlyList<DocumentTypeOptionDto> DocumentTypes);

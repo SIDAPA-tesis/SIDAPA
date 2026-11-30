@@ -23,6 +23,14 @@ public class ArrivalNoticeServiceTests
     private static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.4\ndocumento de prueba\n%%EOF");
     private static readonly byte[] Exe = [0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00];
 
+    // Lo que ofrece el selector para importación (subconjunto del seed de cat_documento_requerido).
+    private static readonly IReadOnlyList<DocumentTypeOptionDto> ImportTypes =
+    [
+        new(DocumentTypeEnum.FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura", IsMandatory: true),
+        new(DocumentTypeEnum.DOCUMENTO_TRANSPORTE, "B/L", IsMandatory: true),
+        new(DocumentTypeEnum.CERTIFICADO_PRUEBA_ORIGEN, "Certificado de origen", IsMandatory: false)
+    ];
+
     private readonly FakeReferenciaRepository _referencias = new();
     private readonly FakeCloudStorage _storage = new();
     private readonly FakeDocumentService _documents;
@@ -35,6 +43,7 @@ public class ArrivalNoticeServiceTests
     {
         _documents = new FakeDocumentService(_storage);
         _catalogs.IsActiveAduanaAsync(Aduana, Arg.Any<CancellationToken>()).Returns(true);
+        _catalogs.GetDocumentTypesAsync(OperationTypeEnum.IMPORTACION, Arg.Any<CancellationToken>()).Returns(ImportTypes);
         _service = new ArrivalNoticeService(_referencias, _catalogs, new DocumentFileValidator(), _documents, _storage, _clock);
     }
 
@@ -140,6 +149,27 @@ public class ArrivalNoticeServiceTests
 
         await Should.ThrowAsync<InvalidDocumentTypeException>(() => _service.CreateAsync(Notice([unknown]), _ct));
         _referencias.Added.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(DocumentTypeEnum.CONSTANCIA_SITUACION_FISCAL)]   // existe, pero es del expediente del cliente
+    [InlineData((DocumentTypeEnum)0)]                            // renglón con archivo y sin tipo elegido
+    public async Task CreateAsync_TipoQueNoOfreceElSelector_LoRechazaSinCrearNada(DocumentTypeEnum type)
+    {
+        await Should.ThrowAsync<InvalidDocumentTypeException>(() =>
+            _service.CreateAsync(Notice([Factura(), File(type, "otro.pdf", Pdf)]), _ct));
+
+        _referencias.Added.ShouldBeEmpty();
+        _storage.Uploaded.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task CreateAsync_TipoOpcionalDelSelector_LoAcepta()
+    {
+        var result = await _service.CreateAsync(
+            Notice([Factura(), File(DocumentTypeEnum.CERTIFICADO_PRUEBA_ORIGEN, "origen.pdf", Pdf)]), _ct);
+
+        result.DocumentCount.ShouldBe(2);
     }
 
     [Fact]

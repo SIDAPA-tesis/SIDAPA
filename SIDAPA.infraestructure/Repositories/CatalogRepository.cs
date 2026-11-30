@@ -19,10 +19,23 @@ public class CatalogRepository(SidapaDbContext context) : ICatalogRepository
     public Task<bool> IsActiveAduanaAsync(string aduanaCode, CancellationToken ct = default) =>
         context.Aduanas.AnyAsync(x => x.Code == aduanaCode && x.IsActive, ct);
 
-    public async Task<IReadOnlyList<DocumentTypeOptionDto>> GetDocumentTypesAsync(CancellationToken ct = default) =>
-        await context.DocumentTypes
+    public async Task<IReadOnlyList<DocumentTypeOptionDto>> GetDocumentTypesAsync(OperationTypeEnum operationType,
+        CancellationToken ct = default)
+    {
+        // Mismo criterio que ExpedienteRepository: clave de pedimento vacía = aplica a todas (en el aviso aún no se
+        // conoce la clave). Un tipo puede venir dos veces (obligatorio y opcional): gana obligatorio.
+        var rows = await context.RequiredDocuments
             .AsNoTracking()
-            .OrderBy(x => x.Id)
-            .Select(x => new DocumentTypeOptionDto((DocumentTypeEnum)x.Id, x.Name))
+            .Where(x => x.OperationTypeCode == (short)operationType
+                        && (x.PedimentoKeyCode == null || x.PedimentoKeyCode == ""))
+            .Select(x => new { x.DocumentTypeId, x.DocumentType.Name, x.IsMandatory })
             .ToListAsync(ct);
+
+        return rows
+            .GroupBy(r => (r.DocumentTypeId, r.Name))
+            .Select(g => new DocumentTypeOptionDto((DocumentTypeEnum)g.Key.DocumentTypeId, g.Key.Name, g.Any(r => r.IsMandatory)))
+            .OrderByDescending(o => o.IsMandatory)
+            .ThenBy(o => o.Id)
+            .ToList();
+    }
 }

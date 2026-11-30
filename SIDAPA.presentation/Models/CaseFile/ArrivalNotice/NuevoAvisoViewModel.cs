@@ -7,7 +7,7 @@ using SIDAPA.domain.Rules.Core;
 namespace SIDAPA.presentation.Models.CaseFile.ArrivalNotice;
 
 /// <summary>Formulario "Nuevo aviso de arribo" (HU-02).</summary>
-public class NuevoAvisoViewModel
+public class NuevoAvisoViewModel : IValidatableObject
 {
     /// <summary>Renglones de archivo del formulario (5 × 20 MB cabe en el límite de la petición).</summary>
     public const int MaxDocumentos = 5;
@@ -60,6 +60,18 @@ public class NuevoAvisoViewModel
     /// <summary>Renglones en los que el cliente eligió un archivo.</summary>
     public IEnumerable<DocumentoItemViewModel> ConArchivo() =>
         Documentos.Where(d => d.Archivo is not null);   // Completar ya dejó a lo más MaxDocumentos
+
+    // Sin esto el servicio solo diría "Selecciona un tipo de documento válido." sin decir de qué archivo.
+    // Un tipo elegido en un renglón sin archivo no es error: los dos primeros ya vienen con factura y B/L.
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        for (var i = 0; i < Documentos.Count; i++)
+        {
+            if (Documentos[i] is { Archivo: { } archivo, Tipo: null })
+                yield return new ValidationResult(
+                    $"Indica qué documento es \"{archivo.FileName}\".", [$"{nameof(Documentos)}[{i}].{nameof(DocumentoItemViewModel.Tipo)}"]);
+        }
+    }
 }
 
 public class DocumentoItemViewModel
@@ -69,4 +81,8 @@ public class DocumentoItemViewModel
 }
 
 /// <summary>Modelo del partial de un renglón de documento (los nombres llevan el índice para el model binding).</summary>
-public record RenglonDocumentoViewModel(int Indice, DocumentoItemViewModel Item, IReadOnlyList<DocumentTypeOptionDto> Tipos);
+public record RenglonDocumentoViewModel(int Indice, DocumentoItemViewModel Item, IReadOnlyList<DocumentTypeOptionDto> Tipos)
+{
+    public IEnumerable<DocumentTypeOptionDto> Obligatorios => Tipos.Where(t => t.IsMandatory);
+    public IEnumerable<DocumentTypeOptionDto> Opcionales => Tipos.Where(t => !t.IsMandatory);
+}
