@@ -1,4 +1,5 @@
 using SIDAPA.application.DTOs.Core.Referencias;
+using SIDAPA.domain.Enums.Core;
 
 namespace SIDAPA.application.Interface.Core;
 
@@ -13,6 +14,6 @@ public interface IArrivalNoticeService
 
     Task<IReadOnlyList<ClientReferenciaDto>> GetClientPanelAsync(int clientId, CancellationToken ct = default);
 
-    /// <summary>Aduanas vigentes y tipos de documento para el formulario.</summary>
-    Task<ArrivalNoticeCatalogsDto> GetCatalogsAsync(CancellationToken ct = default);
+    /// <summary>Aduanas vigentes y tipos de documento que se aceptan para ese tipo de operación.</summary>
+    Task<ArrivalNoticeCatalogsDto> GetCatalogsAsync(OperationTypeEnum operationType, CancellationToken ct = default);
 }

@@ -14,7 +14,8 @@
 @*
     Funciona sin JavaScript: renglones fijos de archivo + tipo y un POST normal. Si algo falla, el servidor vuelve a
     pintar la vista con el mensaje (validaciones del modelo o DomainExceptionFilter). avisos.js solo agrega la zona
-    para arrastrar y soltar y revisa extensión y tamaño antes de enviar, para no perder los demás archivos.
+    para arrastrar y soltar y revisa extensión, tamaño y tipo de documento antes de enviar: el navegador no vuelve a
+    llenar un <input type="file">, así que un error del servidor obliga a elegir otra vez todos los archivos.
 *@
 <div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -58,8 +59,8 @@
             <fieldset class="mt-4">
                 <legend class="h5">Documentos <span class="text-danger">*</span></legend>
                 <p class="form-text mt-0">
-                    PDF, XML o Excel (.xls, .xlsx), máximo @maxMb MB cada uno. Indica qué documento es cada archivo
-                    (por ejemplo, la factura y el B/L).
+                    PDF, XML o Excel (.xls, .xlsx), máximo @maxMb MB cada uno. Indica qué documento es cada archivo:
+                    factura, B/L, lista de empaque, certificado de origen, permisos de RRNA, ficha técnica…
                 </p>
 
                 <div class="avisos-dropzone rounded-3 p-4 mb-3 text-center text-body-secondary" data-avisos-dropzone hidden>
