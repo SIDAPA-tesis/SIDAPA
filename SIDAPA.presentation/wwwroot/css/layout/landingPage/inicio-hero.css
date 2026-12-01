@@ -1,0 +1,178 @@
+﻿/* =========================================================
+   INICIO · HERO BANNER
+   Formas geométricas animadas, texto y saludo con pendientes.
+   ========================================================= */
+
+.sidapa-hero {
+    position: relative;
+    min-height: calc(100vh - var(--sidapa-landing-nav-height));
+    min-height: calc(100svh - var(--sidapa-landing-nav-height));
+    overflow: hidden;
+    background: var(--sidapa-landing-light);
+}
+
+/* ---------- Formas (fondo) ---------- */
+
+.sidapa-hero__formas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* La de atrás: cian sólido */
+.sidapa-forma--fondo polygon {
+    fill: var(--sidapa-landing-cyan);
+}
+
+/* La de adelante: tono hielo con borde azul */
+.sidapa-forma--frente polygon {
+    fill: var(--sidapa-landing-ice);
+    stroke: var(--sidapa-landing-blue);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Movimiento suave: cada forma deriva un poco en sentido contrario */
+@keyframes sidapa-deriva-fondo {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(1.125rem, -0.75rem);
+    }
+}
+
+@keyframes sidapa-deriva-frente {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(-0.875rem, 0.625rem);
+    }
+}
+
+.sidapa-forma--fondo {
+    animation: sidapa-deriva-fondo 14s ease-in-out infinite alternate;
+}
+
+.sidapa-forma--frente {
+    animation: sidapa-deriva-frente 18s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidapa-forma--fondo,
+    .sidapa-forma--frente {
+        animation: none;
+    }
+}
+
+/* ---------- Contenido ---------- */
+
+.sidapa-hero__interior {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+    gap: 2rem;
+    min-height: inherit;
+    padding: 2rem clamp(1.25rem, 6.6vw, 5.3125rem);
+}
+
+.sidapa-hero__texto {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: center;
+    padding: 6rem 0 12vh;
+}
+
+.sidapa-hero__titulo {
+    margin: 0;
+    font-size: clamp(2.5rem, 5.8vw, 4.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--sidapa-landing-navy);
+}
+
+.sidapa-hero__subtitulo {
+    max-width: 32ch;
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.125rem, 2.2vw, 1.75rem);
+    color: var(--sidapa-landing-navy);
+}
+
+/* ---------- Saludo y pendientes ---------- */
+
+.sidapa-hero__aside {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+}
+
+.sidapa-hero__saludo {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.sidapa-hero__resumen {
+    margin: 0.25rem 0 0;
+    color: var(--sidapa-landing-soft);
+}
+
+.sidapa-pendientes {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sidapa-pendientes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    padding-left: 1.125rem;
+    position: relative;
+}
+
+.sidapa-pendientes li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--sidapa-landing-blue);
+    border-radius: 50%;
+}
+
+.sidapa-pendientes small {
+    font-size: 0.875rem;
+    color: var(--sidapa-landing-soft);
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+
+@media (max-width: 56.25rem) {
+    .sidapa-hero__interior {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+    }
+
+    .sidapa-hero__texto {
+        grid-column: 1;
+        padding: 3rem 0 0.5rem;
+    }
+
+    .sidapa-hero__aside {
+        grid-column: 1;
+        grid-row: 2;
+    }
+}

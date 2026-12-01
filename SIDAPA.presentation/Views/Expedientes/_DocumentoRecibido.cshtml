@@ -1,0 +1,28 @@
+@model DocumentoRecibidoViewModel
+
+<li class="list-group-item @(Model.Seleccionado ? "bg-body-tertiary" : null)" aria-current="@(Model.Seleccionado ? "true" : null)">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="overflow-hidden">
+            <p class="fw-semibold mb-0">@Model.Tipo</p>
+            <p class="small text-body-secondary mb-0 text-truncate">
+                @Model.Archivo · @Model.Tamano · @Model.SubidoPor, @Model.Subido.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
+            </p>
+            @if (Model.Nota is not null)
+            {
+                <p class="small mb-0"><span class="fw-semibold">Observación:</span> @Model.Nota</p>
+            }
+        </div>
+        <span class="badge rounded-pill text-bg-@Model.Estado.ColorBootstrap()">@Model.Estado.Etiqueta()</span>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-start gap-2 mt-2">
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.ReferenciaId"
+           asp-route-documento="@Model.Id">Vista previa</a>
+
+        @* El documento abierto se marca desde el diálogo; aquí se repetiría el formulario con los mismos id. *@
+        @if (Model.PuedeMarcar && !Model.Seleccionado)
+        {
+            <partial name="_MarcarDocumento" model="Model" />
+        }
+    </div>
+</li>

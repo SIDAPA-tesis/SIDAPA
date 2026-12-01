@@ -1,0 +1,115 @@
+﻿/* =========================================================
+   INICIO · BASE
+   Barra superior, logo y pie de página de la portada (_inicioLayout).
+   Todo va con prefijo "sidapa-" y se activa solo con
+   <html class="sidapa-html"> y <body class="sidapa-pagina">,
+   así no choca con el CSS del dashboard. Colores y medidas: css/base/theme.css.
+   ========================================================= */
+
+.sidapa-html {
+    /* Sin barra de scroll visible (la página sí se puede desplazar) */
+    scrollbar-width: none;
+    scroll-padding-top: var(--sidapa-landing-nav-height);
+}
+
+.sidapa-html::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sidapa-html {
+        scroll-behavior: smooth;
+    }
+}
+
+.sidapa-pagina {
+    color: var(--sidapa-landing-navy);
+    background: var(--sidapa-landing-light);
+}
+
+.sidapa-contenedor {
+    width: 100%;
+    max-width: var(--sidapa-landing-width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* ---------- Barra superior ---------- */
+
+.sidapa-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--sidapa-landing-nav-height);
+    padding: 0 1.5rem;
+    background: var(--sidapa-landing-light);
+    border-bottom: 1px solid var(--sidapa-landing-gray);
+}
+
+.sidapa-nav__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--sidapa-landing-navy);
+    text-decoration: none;
+}
+
+.sidapa-nav__logo {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+/* Colores del logo provisional (el SVG solo lleva la forma). */
+.sidapa-logo__cielo-arriba {
+    stop-color: var(--sidapa-landing-cyan);
+}
+
+.sidapa-logo__cielo-abajo {
+    stop-color: var(--sidapa-landing-ice);
+}
+
+.sidapa-logo__suelo {
+    fill: var(--sidapa-landing-green);
+}
+
+.sidapa-nav__usuario {
+    display: grid;
+    place-items: center;
+    width: var(--sidapa-control-size);
+    height: var(--sidapa-control-size);
+    padding: 0;
+    color: var(--sidapa-landing-navy);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.sidapa-nav__usuario:hover {
+    background: var(--sidapa-landing-ice);
+}
+
+.sidapa-nav__marca:focus-visible,
+.sidapa-nav__usuario:focus-visible {
+    outline: 0.125rem solid var(--sidapa-landing-blue);
+    outline-offset: 0.125rem;
+}
+
+/* El botón de cuenta es solo el ícono: sin el triángulo de .dropdown-toggle. */
+.sidapa-nav__usuario.dropdown-toggle::after {
+    display: none;
+}
+
+/* ---------- Pie de página ---------- */
+
+.sidapa-pie {
+    padding: 1.5rem 0;
+    color: var(--sidapa-landing-ice);
+    background: var(--sidapa-landing-navy);
+}

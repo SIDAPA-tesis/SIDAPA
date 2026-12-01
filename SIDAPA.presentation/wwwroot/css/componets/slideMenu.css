@@ -1,0 +1,197 @@
+﻿/* Estructura del dashboard (_dashboardLayout): menú lateral, barra superior y área de contenido.
+   Solo el armazón del layout: lo de cada pantalla va en css/vistas/<vista>.css y con Bootstrap.
+   Colores y medidas de css/base/theme.css. */
+
+body {
+    background: var(--sidapa-color-background);
+}
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Menú lateral ---------- */
+
+/* Fijo a la altura de la pantalla: en páginas largas el menú y "Cerrar sesión" siguen a la vista. */
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidapa-sidebar-width);
+    flex-shrink: 0;
+    background: var(--sidapa-sidebar-bg);
+    color: var(--sidapa-sidebar-text-active);
+    overflow: hidden;
+    white-space: nowrap;
+    transition: width 0.2s ease;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    height: var(--sidapa-topbar-height);
+    padding: 0 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--sidapa-sidebar-bg-hover);
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0.75rem;
+}
+
+.sidebar a {
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.375rem;
+    color: var(--sidapa-sidebar-text);
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    background: var(--sidapa-sidebar-bg-hover);
+}
+
+.sidebar a.active {
+    background: var(--sidapa-sidebar-bg-hover);
+    color: var(--sidapa-sidebar-text-active);
+    font-weight: 600;
+    box-shadow: inset 0.1875rem 0 0 var(--sidapa-sidebar-accent);
+}
+
+.sidebar a:focus-visible,
+.menu-toggle:focus-visible,
+.logout-btn:focus-visible {
+    outline: 0.125rem solid var(--sidapa-sidebar-accent);
+    outline-offset: 0.125rem;
+}
+
+/* Menú contraído: sin ancho y fuera del orden de tabulación */
+html.sidebar-collapsed .sidebar {
+    width: 0;
+    visibility: hidden;
+    transition: width 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* ---------- Cerrar sesión (al fondo del menú) ---------- */
+
+.logout-section {
+    margin-top: auto;
+    padding: 1rem 0.75rem;
+    border-top: 1px solid var(--sidapa-sidebar-bg-hover);
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--sidapa-sidebar-danger);
+    background: transparent;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: var(--sidapa-sidebar-danger-bg);
+    color: var(--sidapa-sidebar-danger-hover);
+}
+
+.logout-btn svg {
+    flex-shrink: 0;
+}
+
+/* ---------- Barra superior ---------- */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--sidapa-topbar-height);
+    padding: 0 1.25rem;
+    font-weight: 600;
+    background: var(--sidapa-color-surface);
+    border-bottom: 1px solid var(--sidapa-color-border);
+}
+
+.menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--sidapa-color-ink);
+    background: transparent;
+    border: 1px solid var(--sidapa-color-border);
+    border-radius: 0.375rem;
+    cursor: pointer;
+}
+
+.menu-toggle:hover {
+    background: var(--sidapa-color-background);
+}
+
+/* ---------- Contenido ---------- */
+
+.page-content {
+    width: 100%;
+    max-width: var(--sidapa-page-width);
+    padding: 1.75rem 1.5rem;
+}
+
+/* Pantallas con panel lateral (Pedimentos, Claves): ViewData["ClasePagina"] = "page-content--ancha". */
+.page-content--ancha {
+    max-width: none;
+}
+
+/* ---------- Pantallas pequeñas (< md de Bootstrap; mismo corte que js/dashboard.js) ---------- */
+
+@media (max-width: 47.99875rem) {
+    .sidebar {
+        position: fixed;
+        top: var(--sidapa-topbar-height);
+        bottom: 0;
+        left: 0;
+        height: auto;
+        z-index: 10;
+        width: min(var(--sidapa-sidebar-width), 80vw);
+    }
+
+    .brand {
+        display: none;
+    }
+
+    .page-content {
+        padding: 1.25rem 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    html.sidebar-collapsed .sidebar,
+    .logout-btn {
+        transition: none;
+    }
+}

@@ -1,0 +1,15 @@
+@model DocumentoSolicitadoViewModel
+
+<li class="d-flex justify-content-between align-items-start gap-2 border-top py-1">
+    <span class="overflow-hidden">@Model.Documento</span>
+    @if (Model.Entregado is { } entregado)
+    {
+        <span class="text-success-emphasis text-nowrap">
+            Entregado el @entregado.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
+        </span>
+    }
+    else
+    {
+        <span class="badge rounded-pill text-bg-warning">Pendiente</span>
+    }
+</li>

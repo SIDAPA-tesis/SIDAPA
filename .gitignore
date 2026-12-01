@@ -1,7 +1,3 @@
-/src/Ubam.Evolution.Presentation/appsettings.Development.json
-/src/Ubam.Evolution.Presentation/appsettings.Production.json
-/src/Ubam.Evolution.Presentation/appsettings.json
-
 # Build outputs
 bin/
 obj/
@@ -39,3 +35,9 @@ logs/
 /Ubam.Evolution.sln
 /tests/Ubam.Evolution.Infrastructure.Tests/Ubam.Evolution.Infrastructure.Tests.csproj
 /src/Ubam.Online.Presentation/appsettings.json
+
+# Pruebas locales con curl (pueden traer tokens)
+cookies.txt
+
+# Resultados de evals de skills (skill-creator), no se versionan
+.claude/skills/*-workspace/

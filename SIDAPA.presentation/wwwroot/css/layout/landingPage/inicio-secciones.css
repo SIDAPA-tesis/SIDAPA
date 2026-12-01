@@ -1,0 +1,50 @@
+﻿/* =========================================================
+   INICIO · SECCIONES (base simple)
+   Estructura mínima para acomodar y estilizar después.
+   Las tarjetas de accesos y novedades son ViewComponents con Bootstrap: no llevan CSS aquí.
+   ========================================================= */
+
+.sidapa-seccion {
+    padding: 4.5rem 0;
+    background: var(--sidapa-landing-light);
+}
+
+.sidapa-seccion--alt {
+    background: var(--sidapa-landing-ice);
+}
+
+.sidapa-seccion h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+.sidapa-seccion p {
+    max-width: 65ch;
+}
+
+.sidapa-seccion__intro {
+    margin: 0 0 2rem;
+    color: var(--sidapa-landing-soft);
+}
+
+/* Texto + imagen */
+.sidapa-dos-columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+    gap: 2rem;
+    align-items: center;
+}
+
+.sidapa-espacio-imagen {
+    display: grid;
+    place-items: center;
+    min-height: 13.75rem;
+    color: var(--sidapa-landing-soft);
+    background: var(--sidapa-landing-gray);
+    border-radius: 0.5rem;
+}
+
+.sidapa-enlace {
+    color: var(--sidapa-landing-blue);
+}
