@@ -15,4 +15,5 @@ public record ExpedienteDetailDto(
     string? CapturadorName,
     DateTime CreatedAt,
     IReadOnlyList<ExpedienteDocumentDto> Documents,
-    IReadOnlyList<RequiredDocumentDto> RequiredDocuments);
+    IReadOnlyList<RequiredDocumentDto> RequiredDocuments,
+    IReadOnlyList<ExpedienteRequestDto> Requests);

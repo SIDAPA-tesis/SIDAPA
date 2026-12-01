@@ -1,5 +1,6 @@
 using System.Text;
 using SIDAPA.application.DTOs.CaseFile.Documents;
+using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.application.Interface.Core;
 using SIDAPA.application.Services.CaseFile.Documents;
 using SIDAPA.application.Services.Core;
@@ -52,7 +53,8 @@ public class DocumentRequestServiceTests
 
         var documentService = new DocumentService(_documents, new DocumentFileValidator(), _storage);
         _service = new DocumentRequestService(
-            _requests, _referencias, _documents, documentService, _unitOfWork, _notifications, new FixedTimeProvider());
+            _requests, _referencias, _documents, documentService, Substitute.For<IExpedienteRepository>(), _unitOfWork,
+            _notifications, new FixedTimeProvider());
     }
 
     private DocumentRequestEntity Request(DocumentTypeEnum type = DocumentTypeEnum.DOCUMENTO_TRANSPORTE) =>

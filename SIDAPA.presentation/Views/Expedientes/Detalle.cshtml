@@ -37,7 +37,13 @@
             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
         }
     }
-    @if (!Model.EnRevision)
+    @if (r.Status == ReferenciaStatusEnum.EN_ESPERA_DE_DOCUMENTOS)
+    {
+        <div class="alert alert-warning" role="status">
+            Se le pidieron documentos al cliente: la referencia regresa a revisión cuando entregue el último.
+        </div>
+    }
+    else if (!Model.EnRevision)
     {
         <div class="alert alert-secondary" role="status">
             La referencia está en «@r.StatusName»: sus documentos ya solo se consultan.
@@ -87,7 +93,36 @@
                         }
                     </ul>
                 }
+                @if (Model.PuedeSolicitar)
+                {
+                    <form id="@ExpedienteDetalleViewModel.FormularioSolicitud" class="card-footer bg-transparent"
+                          method="post" asp-action="Solicitar" asp-route-id="@r.Id">
+                        <label class="form-label" asp-for="NotaSolicitud">Nota para el cliente</label>
+                        <textarea class="form-control" asp-for="NotaSolicitud" rows="3" maxlength="@DocumentRequestRule.MaxNoteLength"
+                                  placeholder="Ej. El B/L no es legible: envíalo escaneado a color."></textarea>
+                        <p class="form-text mb-3">
+                            Marca en la lista los documentos que faltan o vienen con error. El cliente recibe la lista en su
+                            panel y por correo, y la referencia pasa a «En espera de documentos».
+                        </p>
+                        <button type="submit" class="btn btn-primary w-100">Solicitar al cliente</button>
+                    </form>
+                }
             </div>
+
+            @if (Model.Solicitudes.Count > 0)
+            {
+                <section class="card border-0 shadow-sm mt-4" aria-labelledby="titulo-solicitudes">
+                    <div class="card-header bg-transparent">
+                        <h2 class="h5 mb-0" id="titulo-solicitudes">Solicitudes al cliente</h2>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var solicitud in Model.Solicitudes)
+                        {
+                            <partial name="_SolicitudExpediente" model="solicitud" />
+                        }
+                    </ul>
+                </section>
+            }
         </aside>
     </div>
 </div>

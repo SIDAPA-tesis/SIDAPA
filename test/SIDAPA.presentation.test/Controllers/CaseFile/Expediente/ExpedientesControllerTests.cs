@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using SIDAPA.application.DTOs.CaseFile.Documents;
 using SIDAPA.application.DTOs.CaseFile.Expediente;
 using SIDAPA.application.DTOs.Core.Referencias;
+using SIDAPA.application.Interface.CaseFile.Documents;
 using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.application.Interface.Core;
 using SIDAPA.domain.Enums.CaseFile;
@@ -30,6 +31,7 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
     private const string DetalleUrl = "/Expedientes/Detalle/7";
 
     private readonly IExpedienteReviewService _service = Substitute.For<IExpedienteReviewService>();
+    private readonly IDocumentRequestService _solicitudes = Substitute.For<IDocumentRequestService>();
     private readonly INotificationService _notificaciones = Substitute.For<INotificationService>();
     private readonly List<WebApplicationFactory<Program>> _apps = [];
     private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
@@ -41,6 +43,8 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
         {
             s.RemoveAll<IExpedienteReviewService>();
             s.AddSingleton(_service);
+            s.RemoveAll<IDocumentRequestService>();
+            s.AddSingleton(_solicitudes);
             s.RemoveAll<INotificationService>();
             s.AddSingleton(_notificaciones);
         }));
@@ -62,14 +66,15 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
             app.Dispose();
     }
 
-    private void GivenReferencia(ReferenciaStatusEnum status = ReferenciaStatusEnum.EN_REVISION) =>
+    private void GivenReferencia(ReferenciaStatusEnum status = ReferenciaStatusEnum.EN_REVISION, params ExpedienteRequestDto[] requests) =>
         _service.GetAsync(ReferenciaId, Arg.Any<CancellationToken>()).Returns(new ExpedienteReviewDto(
             new ExpedienteDetailDto(ReferenciaId, "R-000007", "Importadora Norte", "AICM", "Importación", status, "En revisión",
                 new DateOnly(2026, 11, 30), null, "Capturador Uno", new DateTime(2026, 11, 23, 16, 0, 0),
                 [new ExpedienteDocumentDto(FacturaId, FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", "factura.pdf",
                     2048, DocumentStatusEnum.RECIBIDO, "Cliente demo", new DateTime(2026, 11, 23, 16, 5, 0), "Sin firma del proveedor")],
                 [new RequiredDocumentDto(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", true),
-                 new RequiredDocumentDto(POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", false)]),
+                 new RequiredDocumentDto(POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", false)],
+                requests),
             [new ChecklistItemDto(FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR, "Factura comercial", true, DocumentStatusEnum.RECIBIDO, FacturaId),
              new ChecklistItemDto(POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", false, DocumentStatusEnum.FALTANTE)],
             CanBeReviewed: status is ReferenciaStatusEnum.RECIBIDA or ReferenciaStatusEnum.EN_REVISION));
@@ -314,32 +319,37 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
     // ------------------------------------------------------------------ Marcar (POST)
 
     // GET + POST con la misma sesión: el POST lleva el token del formulario y la cookie de antiforgery de ese GET.
-    private async Task<HttpResponseMessage> PostMarcaAsync(string estado, string nota = "", int? documentoAbierto = null)
+    // Lista de pares y no diccionario: los checkboxes repiten la clave (Solicitados=…&Solicitados=…).
+    private async Task<HttpResponseMessage> PostAsync(string getUrl, string postUrl, IEnumerable<KeyValuePair<string, string>> campos)
     {
         var client = ClientAs(role: null);
         var session = $"{AuthCookie.Name}={factory.CreateToken(RolesEnum.CAPTURADOR, UserId).AccessToken}";
 
-        var get = new HttpRequestMessage(HttpMethod.Get, documentoAbierto is null ? DetalleUrl : $"{DetalleUrl}?documento={documentoAbierto}");
+        var get = new HttpRequestMessage(HttpMethod.Get, getUrl);
         get.Headers.Add("Cookie", session);
         var page = await client.SendAsync(get, _ct);
         var html = await page.Content.ReadAsStringAsync(_ct);
         var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
         var antiforgery = page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith(".AspNetCore.Antiforgery"));
 
-        var post = new HttpRequestMessage(HttpMethod.Post, DetalleUrl)
+        var post = new HttpRequestMessage(HttpMethod.Post, postUrl)
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["__RequestVerificationToken"] = token,
-                ["DocumentoMarcado"] = FacturaId.ToString(),
-                ["Estado"] = estado,
-                ["Nota"] = nota,
-                ["Documento"] = documentoAbierto?.ToString() ?? ""
-            })
+            Content = new FormUrlEncodedContent(campos.Prepend(new("__RequestVerificationToken", token)))
         };
         post.Headers.Add("Cookie", $"{session}; {antiforgery}");
         return await client.SendAsync(post, _ct);
     }
+
+    private Task<HttpResponseMessage> PostMarcaAsync(string estado, string nota = "", int? documentoAbierto = null) => PostAsync(
+        documentoAbierto is null ? DetalleUrl : $"{DetalleUrl}?documento={documentoAbierto}",
+        DetalleUrl,
+        new Dictionary<string, string>
+        {
+            ["DocumentoMarcado"] = FacturaId.ToString(),
+            ["Estado"] = estado,
+            ["Nota"] = nota,
+            ["Documento"] = documentoAbierto?.ToString() ?? ""
+        });
 
     [Fact]
     public async Task Marcar_SinAntiforgery_SeRechazaSinMarcar()
@@ -435,5 +445,133 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
         var dialogo = html.IndexOf("modal show d-block", StringComparison.Ordinal);
         dialogo.ShouldBeGreaterThan(0);
         html.IndexOf("ya no está en revisión", StringComparison.Ordinal).ShouldBeGreaterThan(dialogo);
+    }
+
+    // ------------------------------------------------------------------ Solicitar al cliente (HU-04 · SCRUM-58)
+
+    private const string SolicitarUrl = "/Expedientes/Solicitar/7";
+
+    private static ExpedienteRequestDto SolicitudPendiente() => new(
+        1, POLIZA_SEGURO_TRANSPORTE, "Póliza de seguro", "Necesitamos la póliza vigente", "Capturador Uno",
+        new DateTime(2026, 11, 24, 16, 0, 0), AttendedAt: null);
+
+    // La etiqueta <input> completa: Razor la parte en dos líneas, así que no se busca como texto corrido.
+    private static string CheckboxDe(string html, DocumentTypeEnum tipo)
+    {
+        var input = Regex.Match(html, $"<input[^>]*value=\"{tipo}\"[^>]*/>");
+        input.Success.ShouldBeTrue($"no hay checkbox para {tipo}");
+        return input.Value;
+    }
+
+    private Task<HttpResponseMessage> PostSolicitudAsync(string nota, params DocumentTypeEnum[] tipos) => PostAsync(
+        DetalleUrl,
+        SolicitarUrl,
+        tipos.Select(t => new KeyValuePair<string, string>("Solicitados", t.ToString()))
+            .Append(new("NotaSolicitud", nota)));
+
+    [Theory]
+    [InlineData(RolesEnum.CAPTURADOR)]
+    [InlineData(RolesEnum.ADMINISTRADOR)]
+    public async Task Detalle_QuienPuedeMarcar_VeSolicitarAlClienteSoloEnLoQueFalta(RolesEnum role)
+    {
+        GivenReferencia();
+
+        var html = await HtmlAsync(await ClientAs(role).GetAsync(DetalleUrl, _ct));
+
+        html.ShouldContain($"id=\"solicitud-cliente\" class=\"card-footer bg-transparent\" method=\"post\" action=\"{SolicitarUrl}\"");
+        html.ShouldContain("Solicitar al cliente</button>");
+        html.ShouldContain("name=\"NotaSolicitud\"");
+        // la póliza (opcional, no llegó) se puede pedir, sin marcar de inicio; la factura ya llegó y no se pide
+        Regex.IsMatch(html, "<input[^>]*name=\"Solicitados\" value=\"POLIZA_SEGURO_TRANSPORTE\"[^>]*form=\"solicitud-cliente\"[^>]*/>")
+            .ShouldBeTrue();
+        CheckboxDe(html, POLIZA_SEGURO_TRANSPORTE).ShouldNotContain("checked");
+        html.ShouldNotContain("value=\"FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR\"");
+    }
+
+    [Fact]
+    public async Task Detalle_Glosador_NoVeSolicitarAlCliente()
+    {
+        GivenReferencia();
+
+        var html = await HtmlAsync(await ClientAs(RolesEnum.GLOSADOR).GetAsync(DetalleUrl, _ct));
+
+        html.ShouldNotContain("Solicitar al cliente");
+        html.ShouldNotContain("name=\"Solicitados\"");
+    }
+
+    [Fact]
+    public async Task Detalle_EnEsperaDeDocumentos_MuestraQuienPidioQueYYaNoDejaPedir()
+    {
+        GivenReferencia(ReferenciaStatusEnum.EN_ESPERA_DE_DOCUMENTOS, SolicitudPendiente());
+
+        var html = await HtmlAsync(await ClientAs(RolesEnum.CAPTURADOR).GetAsync(DetalleUrl, _ct));
+
+        html.ShouldContain("Solicitudes al cliente");
+        html.ShouldContain("Lo pidió Capturador Uno el ");
+        html.ShouldContain("Nota:</span> Necesitamos la póliza vigente");
+        html.ShouldContain(">Pendiente</span>");
+        html.ShouldContain("regresa a revisión cuando entregue el último");
+        html.ShouldNotContain("Solicitar al cliente");
+    }
+
+    [Fact]
+    public async Task Solicitar_SinAntiforgery_SeRechazaSinPedir()
+    {
+        GivenReferencia();
+        var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["Solicitados"] = "POLIZA_SEGURO_TRANSPORTE" });
+
+        var response = await ClientAs(RolesEnum.CAPTURADOR).PostAsync(SolicitarUrl, content, _ct);
+
+        response.StatusCode.ShouldNotBe(HttpStatusCode.OK);
+        await _solicitudes.DidNotReceiveWithAnyArgs().RequestAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Solicitar_Glosador_RedirigeAAccesoDenegado()
+    {
+        GivenReferencia();
+        var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["Solicitados"] = "POLIZA_SEGURO_TRANSPORTE" });
+
+        var response = await ClientAs(RolesEnum.GLOSADOR).PostAsync(SolicitarUrl, content, _ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.ToString().ShouldBe("/Auth/Denied");
+        await _solicitudes.DidNotReceiveWithAnyArgs().RequestAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Solicitar_Capturador_MandaLaSeleccionLaNotaYElUsuarioDelToken()
+    {
+        GivenReferencia();
+        _solicitudes.RequestAsync(Arg.Any<RequestDocumentsDto>(), Arg.Any<CancellationToken>())
+            .Returns(new DocumentsRequestedDto("R-000007", ["Documento de transporte", "Póliza de seguro"]));
+
+        var response = await PostSolicitudAsync("El B/L no es legible", DOCUMENTO_TRANSPORTE, POLIZA_SEGURO_TRANSPORTE);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.ToString().ShouldBe(DetalleUrl);
+        await _solicitudes.Received(1).RequestAsync(
+            Arg.Is<RequestDocumentsDto>(d => d.ReferenciaId == ReferenciaId
+                                             && d.UserId == UserId
+                                             && d.Note == "El B/L no es legible"
+                                             && d.DocumentTypes.SequenceEqual(new[] { DOCUMENTO_TRANSPORTE, POLIZA_SEGURO_TRANSPORTE })),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Solicitar_ErrorDeNegocio_VuelveAPintarElDetalleConloQueSeEscribio()
+    {
+        GivenReferencia();
+        _solicitudes.RequestAsync(Arg.Any<RequestDocumentsDto>(), Arg.Any<CancellationToken>())
+            .Returns<DocumentsRequestedDto>(_ => throw new DocumentNotRequestableException());
+
+        var response = await PostSolicitudAsync("Póliza vigente, por favor", POLIZA_SEGURO_TRANSPORTE);
+        var html = await HtmlAsync(response);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        html.ShouldContain("Solo se pueden pedir documentos de la lista de verificación");
+        html.ShouldContain("R-000007");
+        html.ShouldContain("Póliza vigente, por favor</textarea>");
+        CheckboxDe(html, POLIZA_SEGURO_TRANSPORTE).ShouldContain("checked=\"checked\"");   // conserva lo que marcó
     }
 }

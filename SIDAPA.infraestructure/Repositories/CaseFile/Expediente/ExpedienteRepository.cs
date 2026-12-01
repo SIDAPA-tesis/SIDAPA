@@ -94,6 +94,16 @@ public class ExpedienteRepository(SidapaDbContext context) : IExpedienteReposito
             .Select(x => new { x.DocumentTypeId, x.DocumentType.Name, x.IsMandatory })
             .ToListAsync(ct);
 
+        var requests = await context.DocumentRequests
+            .AsNoTracking()
+            .Where(x => x.ReferenciaId == referenciaId)
+            .OrderByDescending(x => x.RequestedAt)
+            .ThenBy(x => x.DocumentTypeId)
+            .Select(x => new ExpedienteRequestDto(
+                x.Id, (DocumentTypeEnum)x.DocumentTypeId, x.DocumentType.Name, x.Note,
+                x.RequestedByUser.Name, x.RequestedAt, x.AttendedAt))
+            .ToListAsync(ct);
+
         return new ExpedienteDetailDto(
             header.Id,
             header.ReferenciaNumber,
@@ -115,7 +125,8 @@ public class ExpedienteRepository(SidapaDbContext context) : IExpedienteReposito
                 .Select(g => new RequiredDocumentDto((DocumentTypeEnum)g.Key.DocumentTypeId, g.Key.Name, g.Any(r => r.IsMandatory)))
                 .OrderByDescending(r => r.IsMandatory)
                 .ThenBy(r => r.Type)
-                .ToList());
+                .ToList(),
+            requests);
     }
 
     // ILIKE trata % y _ como comodines; el texto del usuario se busca tal cual.

@@ -49,7 +49,7 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
         _expedientes.SearchAsync(Arg.Any<ExpedienteFilterDto>(), Arg.Any<CancellationToken>()).Returns(new ExpedientePageDto([], 0, 1, 20));
         _expedientes.GetAsync(1, Arg.Any<CancellationToken>()).Returns(new ExpedienteReviewDto(
             new ExpedienteDetailDto(1, "R-000001", "Importadora Norte", "AICM", "Importación", ReferenciaStatusEnum.RECIBIDA, "Recibida",
-                null, null, null, new DateTime(2026, 11, 23, 16, 0, 0), [], []),
+                null, null, null, new DateTime(2026, 11, 23, 16, 0, 0), [], [], []),
             [], CanBeReviewed: true));
 
         var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
