@@ -345,7 +345,7 @@ public class ExpedienteReviewServiceTests
     private static ExpedienteDetailDto Detail(ReferenciaStatusEnum status,
         IReadOnlyList<ExpedienteDocumentDto> documents, IReadOnlyList<RequiredDocumentDto> required) => new(
         ReferenciaId, "R-000007", "Importadora Norte", "AICM", "Importación", status, status.ToString(),
-        new DateOnly(2026, 11, 30), null, null, new DateTime(2026, 11, 23, 10, 0, 0), documents, required);
+        new DateOnly(2026, 11, 30), null, null, new DateTime(2026, 11, 23, 10, 0, 0), documents, required, []);
 
     private static ExpedienteDocumentDto Document(int id, DocumentTypeEnum type, DocumentStatusEnum status) =>
         new(id, type, type.ToString(), $"{type}.pdf", 1024, status, "Cliente demo", new DateTime(2026, 11, 23, 10, 5, 0), null);

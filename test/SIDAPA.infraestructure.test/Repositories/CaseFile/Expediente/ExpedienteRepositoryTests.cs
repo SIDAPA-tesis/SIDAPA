@@ -83,6 +83,40 @@ public class ExpedienteRepositoryTests(PostgresFixture db)
     }
 
     [Fact]
+    public async Task GetDetailAsync_TraeLasSolicitudesAlClienteConQuienLasPidioYLaMasRecientePrimero()
+    {
+        var (referenciaId, _, _, userId) = await GivenReferenciaAsync(ReferenciaStatusEnum.EN_ESPERA_DE_DOCUMENTOS);
+        var attendedAt = new DateTime(2026, 11, 24, 9, 15, 0);
+        await using (var arrange = db.CreateContext())
+        {
+            // TestData las fecha el 23/11 11:00; la segunda se mueve un día después para fijar el orden
+            await TestData.DocumentRequestAsync(arrange, referenciaId, userId, LISTA_EMPAQUE, attendedAt);
+            var reciente = await TestData.DocumentRequestAsync(arrange, referenciaId, userId, DOCUMENTO_TRANSPORTE);
+            reciente.RequestedAt = reciente.RequestedAt.AddDays(1);
+            await arrange.SaveChangesAsync(_ct);
+        }
+
+        await using var context = db.CreateContext();
+        var detail = (await new ExpedienteRepository(context).GetDetailAsync(referenciaId, _ct)).ShouldNotBeNull();
+
+        detail.Requests.Select(r => (r.Type, r.AttendedAt)).ShouldBe([(DOCUMENTO_TRANSPORTE, null), (LISTA_EMPAQUE, attendedAt)]);
+        detail.Requests.ShouldAllBe(r => r.RequestedByName == "Usuario de prueba" && r.Note == "Nota de prueba");
+        detail.Requests[0].TypeName.ShouldStartWith("Documento de Transporte");
+        detail.Requests[0].RequestedAt.ShouldBe(new DateTime(2026, 11, 24, 11, 0, 0));
+    }
+
+    [Fact]
+    public async Task GetDetailAsync_SinSolicitudes_ListaVacia()
+    {
+        var (referenciaId, _, _, _) = await GivenReferenciaAsync();
+
+        await using var context = db.CreateContext();
+        var detail = (await new ExpedienteRepository(context).GetDetailAsync(referenciaId, _ct)).ShouldNotBeNull();
+
+        detail.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task GetDetailAsync_ReferenciaQueNoExiste_RegresaNull()
     {
         await using var context = db.CreateContext();

@@ -11,9 +11,11 @@ namespace SIDAPA.presentation.Filters;
 /// la misma vista con lo que el usuario envió y el mensaje del error. Así el controlador no necesita
 /// try/catch ni JavaScript para mostrar errores de negocio.
 /// Uso: <c>[TypeFilter(typeof(DomainExceptionFilter))]</c> en la acción POST.
-/// La vista debe llamarse igual que la acción y mostrar los errores con <c>asp-validation-summary</c>.
+/// La vista debe llamarse igual que la acción y mostrar los errores con <c>asp-validation-summary</c>. Si una acción
+/// sirve a otra página (p. ej. <c>Solicitar</c> en el detalle del expediente), se da la vista:
+/// <c>[TypeFilter(typeof(DomainExceptionFilter), Arguments = new object[] { "Detalle" })]</c>.
 /// </summary>
-public class DomainExceptionFilter(IModelMetadataProvider metadataProvider) : IAsyncActionFilter
+public class DomainExceptionFilter(IModelMetadataProvider metadataProvider, string? viewName = null) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
@@ -28,7 +30,7 @@ public class DomainExceptionFilter(IModelMetadataProvider metadataProvider) : IA
 
         executed.Result = new ViewResult
         {
-            ViewName = context.ActionDescriptor.RouteValues["action"],
+            ViewName = viewName ?? context.ActionDescriptor.RouteValues["action"],
             ViewData = new ViewDataDictionary(metadataProvider, context.ModelState) { Model = model }
         };
         executed.ExceptionHandled = true;

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using SIDAPA.application.DTOs.CaseFile.Documents;
 using SIDAPA.application.DTOs.CaseFile.Expediente;
+using SIDAPA.application.Interface.CaseFile.Documents;
 using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.domain.Enums.CaseFile;
 using SIDAPA.presentation.Filters;
@@ -11,12 +13,16 @@ using SIDAPA.presentation.Security;
 namespace SIDAPA.presentation.Controllers.Web.CaseFile.Expediente;
 
 /// <summary>
-/// HU-03 · revisar si el expediente está completo (SCRUM-55). Capturador, Glosador y Administrador consultan;
-/// solo Capturador y Administrador (política Capture) marcan los documentos.
+/// HU-03 · revisar si el expediente está completo (SCRUM-55) y HU-04 · pedir los faltantes al cliente (SCRUM-58).
+/// Capturador, Glosador y Administrador consultan; solo Capturador y Administrador (política Capture) marcan los
+/// documentos y se los piden al cliente.
 /// </summary>
 [Authorize(Policy = Policies.Staff)]
 public class ExpedientesController(
-    IExpedienteReviewService expedientes, IAuthorizationService authorization, TimeProvider clock) : Controller
+    IExpedienteReviewService expedientes,
+    IDocumentRequestService solicitudes,
+    IAuthorizationService authorization,
+    TimeProvider clock) : Controller
 {
     [TempData] public string? Mensaje { get; set; }
 
@@ -58,6 +64,26 @@ public class ExpedientesController(
 
         Mensaje = ExpedienteDetalleViewModel.Confirmacion(resultado, model.Estado);
         return RedirectToAction(nameof(Detalle), new { id = model.Id, documento = model.Documento });
+    }
+
+    /// <summary>"Solicitar al cliente": los documentos marcados en la lista de verificación y una nota.</summary>
+    [HttpPost]
+    [Authorize(Policy = Policies.Capture)]
+    [ValidateAntiForgeryToken]
+    [TypeFilter(typeof(DomainExceptionFilter), Arguments = new object[] { nameof(Detalle) })]
+    public async Task<IActionResult> Solicitar(ExpedienteDetalleViewModel model, CancellationToken ct)
+    {
+        if (UserId is not { } userId)
+            return Forbid();
+
+        if (!await CompletarAsync(model, ct))
+            return NotFound();
+
+        var resultado = await solicitudes.RequestAsync(
+            new RequestDocumentsDto(model.Id, model.Solicitados ?? [], userId, model.NotaSolicitud), ct);
+
+        Mensaje = ExpedienteDetalleViewModel.ConfirmacionSolicitud(resultado);
+        return RedirectToAction(nameof(Detalle), new { id = model.Id });
     }
 
     /// <summary>

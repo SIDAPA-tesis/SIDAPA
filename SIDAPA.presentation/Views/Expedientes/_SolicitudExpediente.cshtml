@@ -1,0 +1,26 @@
+@model SolicitudExpedienteViewModel
+
+<li class="list-group-item">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <p class="mb-0 overflow-hidden">@Model.Documento</p>
+        @if (Model.Entregada is null)
+        {
+            <span class="badge rounded-pill text-bg-warning">Pendiente</span>
+        }
+        else
+        {
+            <span class="badge rounded-pill text-bg-success">Entregado</span>
+        }
+    </div>
+    <p class="small text-body-secondary mb-0">
+        Lo pidió @Model.PidioNombre el @Model.Pedida.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
+        @if (Model.Entregada is { } entregada)
+        {
+            <text>· Entregado el @entregada.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)</text>
+        }
+    </p>
+    @if (Model.Nota is not null)
+    {
+        <p class="small mb-0"><span class="fw-semibold">Nota:</span> @Model.Nota</p>
+    }
+</li>

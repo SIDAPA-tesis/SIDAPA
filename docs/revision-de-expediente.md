@@ -76,5 +76,6 @@ formulario (habría dos `id="nota-…"`). El Glosador ve el diálogo sin pie.
 
 ## Fuera de alcance
 
-- Pedirle al cliente el documento que falta o viene con error es HU-04 (`IDocumentRequestRepository.CreateAsync` ya existe).
+- Pedirle al cliente el documento que falta o viene con error es HU-04 (SCRUM-58): el botón **"Solicitar al cliente"**
+  está en esta misma pantalla, documentado en `docs/solicitud-de-documentos.md`.
 - Reasignar una referencia a otro Capturador no tiene pantalla todavía.

@@ -16,7 +16,7 @@ public class ExpedienteDetalleViewModelTests
         new ExpedienteDetailDto(7, "R-000007", "Importadora Norte", "AICM", "Importación", status, status.ToString(), null, null, null,
             new DateTime(2026, 11, 23, 18, 0, 0),
             [new ExpedienteDocumentDto(11, LISTA_EMPAQUE, "Lista", "lista.xlsx", 1536, RECIBIDO, "Cliente", new DateTime(2026, 11, 23, 18, 5, 0), null)],
-            []),
+            [], []),
         checklist,
         CanBeReviewed: status is ReferenciaStatusEnum.RECIBIDA or ReferenciaStatusEnum.EN_REVISION);
 
@@ -145,5 +145,93 @@ public class ExpedienteDetalleViewModelTests
     {
         new BandejaExpedientesViewModel([], null, false, 1, 2, 30).Ruta(2).ShouldBe(new Dictionary<string, string> { ["pagina"] = "2" });
         new BandejaExpedientesViewModel([], "norte", true, 1, 2, 30).Ruta(2).Keys.ShouldBe(["pagina", "q", "porRevisar"]);
+    }
+
+    // ------------------------------------------------------------------ Solicitar al cliente (HU-04 · SCRUM-58)
+
+    [Fact]
+    public void Requisito_SinPost_MarcaDeInicioSoloLosObligatoriosQueFaltanOVienenMal()
+    {
+        RequisitoExpedienteViewModel Con(bool obligatorio, DocumentStatusEnum estado) =>
+            RequisitoExpedienteViewModel.Desde(new(LISTA_EMPAQUE, "Lista", obligatorio, estado), 7, null, puedeSolicitar: true);
+
+        (Con(true, FALTANTE).Solicitable, Con(true, FALTANTE).SeSolicita).ShouldBe((true, true));
+        (Con(true, ERROR).Solicitable, Con(true, ERROR).SeSolicita).ShouldBe((true, true));
+        (Con(false, FALTANTE).Solicitable, Con(false, FALTANTE).SeSolicita).ShouldBe((true, false));   // opcional: se puede, no se sugiere
+        (Con(true, RECIBIDO).Solicitable, Con(true, CORRECTO).Solicitable).ShouldBe((false, false));
+    }
+
+    [Fact]
+    public void Requisito_SinPermiso_NoLlevaCheckbox() =>
+        RequisitoExpedienteViewModel.Desde(new(LISTA_EMPAQUE, "Lista", true, FALTANTE), 7, null, puedeSolicitar: false)
+            .Solicitable.ShouldBeFalse();
+
+    [Fact]
+    public void Completar_TrasUnPostFallido_ConservaLaSeleccionDelCapturador()
+    {
+        var model = new ExpedienteDetalleViewModel { Solicitados = [POLIZA_SEGURO_TRANSPORTE] }.Completar(
+            Review(ReferenciaStatusEnum.EN_REVISION,
+                new(DOCUMENTO_TRANSPORTE, "B/L", true, FALTANTE),
+                new(POLIZA_SEGURO_TRANSPORTE, "Póliza", false, FALTANTE)),
+            null, true, Mexico);
+
+        model.PuedeSolicitar.ShouldBeTrue();
+        model.Requisitos.Select(r => (r.Tipo, r.SeSolicita)).ShouldBe([(DOCUMENTO_TRANSPORTE, false), (POLIZA_SEGURO_TRANSPORTE, true)]);
+    }
+
+    [Theory]
+    [InlineData(ReferenciaStatusEnum.EN_ESPERA_DE_DOCUMENTOS, true)]   // ya se pidieron: hay que esperar al cliente
+    [InlineData(ReferenciaStatusEnum.EN_REVISION, false)]               // Glosador
+    public void Completar_FueraDeRevisionOSinPermiso_NoPuedeSolicitar(ReferenciaStatusEnum status, bool puedeMarcar)
+    {
+        var model = new ExpedienteDetalleViewModel().Completar(
+            Review(status, new ChecklistItemDto(DOCUMENTO_TRANSPORTE, "B/L", true, FALTANTE)), null, puedeMarcar, Mexico);
+
+        model.PuedeSolicitar.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Completar_TodoLlego_NoHayNadaQueSolicitar()
+    {
+        var model = new ExpedienteDetalleViewModel().Completar(
+            Review(ReferenciaStatusEnum.EN_REVISION, new ChecklistItemDto(DOCUMENTO_TRANSPORTE, "B/L", true, RECIBIDO)), null, true, Mexico);
+
+        model.PuedeSolicitar.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Completar_Solicitudes_ConviertenLaHoraYDicenSiYaSeEntregaron()
+    {
+        var review = Review(ReferenciaStatusEnum.EN_REVISION);
+        review = review with
+        {
+            Detail = review.Detail with
+            {
+                Requests =
+                [
+                    new(2, DOCUMENTO_TRANSPORTE, "B/L", "Ilegible", "Capturador Uno", new DateTime(2026, 11, 24, 18, 0, 0),
+                        new DateTime(2026, 11, 25, 15, 30, 0)),
+                    new(1, LISTA_EMPAQUE, "Lista", null, "Capturador Uno", new DateTime(2026, 11, 24, 18, 0, 0), null)
+                ]
+            }
+        };
+
+        var model = new ExpedienteDetalleViewModel().Completar(review, null, true, Mexico);
+
+        model.Solicitudes.ShouldBe(
+        [
+            new SolicitudExpedienteViewModel("B/L", "Ilegible", "Capturador Uno", new DateTime(2026, 11, 24, 12, 0, 0),
+                new DateTime(2026, 11, 25, 9, 30, 0)),
+            new SolicitudExpedienteViewModel("Lista", null, "Capturador Uno", new DateTime(2026, 11, 24, 12, 0, 0), null)
+        ]);
+    }
+
+    [Fact]
+    public void ConfirmacionSolicitud_UnoOVarios()
+    {
+        ExpedienteDetalleViewModel.ConfirmacionSolicitud(new("R-000007", ["B/L"])).ShouldBe(
+            "Se le pidió al cliente «B/L». La referencia pasó a En espera de documentos y el cliente ya recibió el aviso.");
+        ExpedienteDetalleViewModel.ConfirmacionSolicitud(new("R-000007", ["B/L", "Lista"])).ShouldBe(
+            "Se le pidieron al cliente 2 documentos: B/L, Lista. La referencia pasó a En espera de documentos y el cliente ya recibió el aviso.");
     }
 }
