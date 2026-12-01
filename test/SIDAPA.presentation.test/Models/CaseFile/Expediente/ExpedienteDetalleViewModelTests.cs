@@ -200,30 +200,61 @@ public class ExpedienteDetalleViewModelTests
     }
 
     [Fact]
-    public void Completar_Solicitudes_ConviertenLaHoraYDicenSiYaSeEntregaron()
+    public void Completar_Solicitudes_AgrupaCadaEnvioConvierteLaHoraYDiceQueSeEntrego()
     {
+        var primerEnvio = new DateTime(2026, 11, 24, 18, 0, 0);
+        var segundoEnvio = new DateTime(2026, 11, 26, 17, 0, 0);
         var review = Review(ReferenciaStatusEnum.EN_REVISION);
         review = review with
         {
             Detail = review.Detail with
             {
+                // Como las regresa el repositorio: la más reciente primero.
                 Requests =
                 [
-                    new(2, DOCUMENTO_TRANSPORTE, "B/L", "Ilegible", "Capturador Uno", new DateTime(2026, 11, 24, 18, 0, 0),
-                        new DateTime(2026, 11, 25, 15, 30, 0)),
-                    new(1, LISTA_EMPAQUE, "Lista", null, "Capturador Uno", new DateTime(2026, 11, 24, 18, 0, 0), null)
+                    new(3, POLIZA_SEGURO_TRANSPORTE, "Póliza", null, "Capturador Dos", segundoEnvio, null),
+                    new(1, DOCUMENTO_TRANSPORTE, "B/L", "Ilegible", "Capturador Uno", primerEnvio, new DateTime(2026, 11, 25, 15, 30, 0)),
+                    new(2, LISTA_EMPAQUE, "Lista", "Ilegible", "Capturador Uno", primerEnvio, null)
                 ]
             }
         };
 
         var model = new ExpedienteDetalleViewModel().Completar(review, null, true, Mexico);
 
-        model.Solicitudes.ShouldBe(
+        model.Solicitudes.Count.ShouldBe(2);
+
+        var reciente = model.Solicitudes[0];
+        reciente.PidioNombre.ShouldBe("Capturador Dos");
+        reciente.Pedida.ShouldBe(new DateTime(2026, 11, 26, 11, 0, 0));
+        reciente.Nota.ShouldBeNull();
+        reciente.Documentos.ShouldBe([new DocumentoSolicitadoViewModel("Póliza", null)]);
+        reciente.Resumen.ShouldBe("1 documento");
+        reciente.Estado.ShouldBe("Pendiente");
+        reciente.Color.ShouldBe("warning");
+
+        var anterior = model.Solicitudes[1];
+        anterior.PidioNombre.ShouldBe("Capturador Uno");
+        anterior.Pedida.ShouldBe(new DateTime(2026, 11, 24, 12, 0, 0));
+        anterior.Nota.ShouldBe("Ilegible");
+        anterior.Documentos.ShouldBe(
         [
-            new SolicitudExpedienteViewModel("B/L", "Ilegible", "Capturador Uno", new DateTime(2026, 11, 24, 12, 0, 0),
-                new DateTime(2026, 11, 25, 9, 30, 0)),
-            new SolicitudExpedienteViewModel("Lista", null, "Capturador Uno", new DateTime(2026, 11, 24, 12, 0, 0), null)
+            new DocumentoSolicitadoViewModel("B/L", new DateTime(2026, 11, 25, 9, 30, 0)),
+            new DocumentoSolicitadoViewModel("Lista", null)
         ]);
+        anterior.Resumen.ShouldBe("2 documentos");
+        anterior.Estado.ShouldBe("1 de 2 entregados");
+        anterior.Completa.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Solicitud_ConTodoEntregado_EstaCompleta()
+    {
+        var solicitud = new SolicitudExpedienteViewModel("Capturador Uno", new DateTime(2026, 11, 24, 12, 0, 0), null,
+            [new("B/L", new DateTime(2026, 11, 25, 9, 30, 0)), new("Lista", new DateTime(2026, 11, 25, 9, 40, 0))]);
+
+        solicitud.Completa.ShouldBeTrue();
+        solicitud.Estado.ShouldBe("Entregada");
+        solicitud.Color.ShouldBe("success");
     }
 
     [Fact]

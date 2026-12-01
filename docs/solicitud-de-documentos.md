@@ -16,9 +16,12 @@ En `GET /Expedientes/Detalle/{id}` (ver `docs/revision-de-expediente.md`), la **
   Los checkboxes se unen al formulario con el atributo `form="solicitud-cliente"`: el formulario no envuelve la lista,
   así que no hay formularios anidados ni lista repetida.
 - Solo lo ven Capturador y Administrador (política `Capture`) mientras la referencia está **Recibida** o **En revisión**.
-- La tarjeta **"Solicitudes al cliente"** muestra cada solicitud: documento, quién la pidió y cuándo, la nota y si ya
-  se entregó (**Pendiente** / **Entregado**). En **En espera de documentos** la página avisa que la referencia regresa
-  a revisión cuando el cliente entregue el último.
+- La tarjeta **"Historial de solicitudes al cliente"** muestra un renglón por **envío** (cada clic en "Solicitar al
+  cliente"), del más reciente al más antiguo: quién lo pidió y cuándo, la nota y sus documentos, cada uno **Pendiente**
+  o **Entregado el …**. El envío dice **Pendiente**, **N de M entregados** o **Entregada**. `ope_solicitud_documento`
+  guarda una fila por documento; el envío se rearma en `SolicitudExpedienteViewModel.Agrupar` porque las filas de un
+  clic comparten usuario, `fecha_solicitud` y nota (se crean en la misma transacción con la misma hora). En **En espera
+  de documentos** la página avisa que la referencia regresa a revisión cuando el cliente entregue el último.
 
 `POST /Expedientes/Solicitar/{id}` (`Capture` + antiforgery) recibe `Solicitados` (uno por checkbox) y `NotaSolicitud`.
 El usuario sale del claim `sub`. Si hay un error de negocio, `DomainExceptionFilter` vuelve a pintar **Detalle** (se le

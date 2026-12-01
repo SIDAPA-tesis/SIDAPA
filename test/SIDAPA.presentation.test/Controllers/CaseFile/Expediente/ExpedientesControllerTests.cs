@@ -506,8 +506,8 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
 
         var html = await HtmlAsync(await ClientAs(RolesEnum.CAPTURADOR).GetAsync(DetalleUrl, _ct));
 
-        html.ShouldContain("Solicitudes al cliente");
-        html.ShouldContain("Lo pidió Capturador Uno el ");
+        html.ShouldContain("Historial de solicitudes al cliente");
+        html.ShouldContain("Lo pidió Capturador Uno el 24/11/2026 ");
         html.ShouldContain("Nota:</span> Necesitamos la póliza vigente");
         html.ShouldContain(">Pendiente</span>");
         html.ShouldContain("regresa a revisión cuando entregue el último");

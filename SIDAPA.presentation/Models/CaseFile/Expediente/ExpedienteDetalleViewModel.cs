@@ -73,7 +73,7 @@ public class ExpedienteDetalleViewModel
         Obligatorios = review.Checklist.Count(c => c.IsMandatory);
         ObligatoriosCorrectos = review.Checklist.Count(c => c.IsMandatory && c.Status == DocumentStatusEnum.CORRECTO);
 
-        Solicitudes = review.Detail.Requests.Select(s => SolicitudExpedienteViewModel.Desde(s, zonaHoraria)).ToList();
+        Solicitudes = SolicitudExpedienteViewModel.Agrupar(review.Detail.Requests, zonaHoraria);
         return this;
     }
 
