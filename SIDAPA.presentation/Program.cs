@@ -100,7 +100,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-var app = builder.Build();
+// Database (PostgreSQL + EF Core). The connection string is NOT stored in appsettings.json:
+// set it with `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<value>"`.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Missing connection string 'ConnectionStrings:DefaultConnection'. Configure it with dotnet user-secrets.");
+}
+
+// Document reader (sidapa-reader, Python/FastAPI). Local: http://localhost:8000 · Docker: http://reader:8000
+var readerBaseUrl = builder.Configuration["TaxScan:BaseUrl"];
+if (string.IsNullOrWhiteSpace(readerBaseUrl))
+{
+    throw new InvalidOperationException("Missing 'TaxScan:BaseUrl' in configuration.");
+}
 
 // Migraciones automáticas al arrancar. Apagado por defecto (en local se sigue usando `dotnet ef database update`);
 // docker-compose lo enciende con Database__MigrateOnStartup=true. Si falla, la app NO arranca:
@@ -149,6 +163,11 @@ app.UseMiddleware<TokenRenewalMiddleware>();   // renueva el token a la mitad de
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
+
+app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Index}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
         name: "default",
