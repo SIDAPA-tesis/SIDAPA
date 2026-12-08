@@ -8,6 +8,7 @@ using SIDAPA.application.Interface.CaseFile.Documents;
 using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.application.Interface.Core;
 using SIDAPA.application.Interface.Core.Persistence;
+using SIDAPA.application.Interface.CustomDeclaration.Invoices;
 using SIDAPA.application.Interface.External.CloudStorage;
 using SIDAPA.application.Services.Core;
 using SIDAPA.infraestructure.ApiClients;
@@ -18,6 +19,7 @@ using SIDAPA.infraestructure.Persistence;
 using SIDAPA.infraestructure.Repositories;
 using SIDAPA.infraestructure.Repositories.CaseFile.Documents;
 using SIDAPA.infraestructure.Repositories.CaseFile.Expediente;
+using SIDAPA.infraestructure.Repositories.CustomDeclaration.Invoices;
 using SIDAPA.infraestructure.Security;
 
 namespace SIDAPA.infraestructure;
@@ -72,6 +74,9 @@ public static class DependencyInjection
 
         // SCRUM-46: catálogos del aviso de arribo (el servicio se registra en AddApplication)
         services.AddScoped<ICatalogRepository, CatalogRepository>();
+
+        // SCRUM-73 (HU-06): facturas leídas por sidapa-reader (el servicio se registra en AddApplication)
+        services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 
         // Con servidor configurado manda correos reales; si no, solo los escribe en el log.
         services.AddSingleton(email);

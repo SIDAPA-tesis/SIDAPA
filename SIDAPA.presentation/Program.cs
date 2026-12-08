@@ -9,6 +9,7 @@ using SIDAPA.infraestructure.Email;
 using SIDAPA.infraestructure.Persistence;
 using SIDAPA.infraestructure.Persistence.Seed;
 using SIDAPA.infraestructure.Security;
+using SIDAPA.presentation.BackgroundServices.CustomDeclaration.Invoices;
 using SIDAPA.presentation.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,7 @@ if (string.IsNullOrWhiteSpace(gcs.CredentialsJson))
 var email = builder.Configuration.GetSection("Email").Get<EmailOptions>() ?? new EmailOptions();
 builder.Services.AddApplication();
 builder.Services.AddInfraestructure(connectionString, readerBaseUrl, jwt, gcs, email);
+builder.Services.AddHostedService<InvoiceReadingWorker>();   // SCRUM-73 (HU-06): lectura de facturas en segundo plano
 
 // Usuario de la petición actual (menú lateral por rol).
 builder.Services.AddHttpContextAccessor();

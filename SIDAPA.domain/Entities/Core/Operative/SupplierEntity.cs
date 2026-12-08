@@ -10,13 +10,13 @@ public class SupplierEntity
     /// <summary>Identificador.</summary>
     public int Id { get; set; }
     /// <summary>Razón social.</summary>
-    public string Name { get; set; } = null!;
+    public string? Name { get; set; }
     /// <summary>Identificación fiscal en su país.</summary>
-    public string TaxId { get; set; } = null!;
+    public string? TaxId { get; set; }
     /// <summary>Domicilio.</summary>
-    public string Address { get; set; } = null!;
+    public string? Address { get; set; }
     /// <summary>País del proveedor.</summary>
-    public string CountryCode { get; set; } = null!;
+    public string? CountryCode { get; set; }
 
-    public CountryEntity Country { get; set; } = null!;
+    public CountryEntity? Country { get; set; }
 }

@@ -15,17 +15,17 @@ public class InvoiceEntity
     /// <summary>Archivo del que se leyó.</summary>
     public int? DocumentId { get; set; }
     /// <summary>Proveedor.</summary>
-    public int SupplierId { get; set; }
+    public int? SupplierId { get; set; }
     /// <summary>Número de factura (o CFDI/acuse de valor COVE).</summary>
-    public string InvoiceNumber { get; set; } = null!;
+    public string? InvoiceNumber { get; set; }
     /// <summary>Fecha.</summary>
-    public DateOnly InvoiceDate { get; set; }
+    public DateOnly? InvoiceDate { get; set; }
     /// <summary>Moneda.</summary>
-    public string CurrencyCode { get; set; } = null!;
+    public string? CurrencyCode { get; set; }
     /// <summary>Término de facturación.</summary>
-    public string IncotermCode { get; set; } = null!;
+    public string? IncotermCode { get; set; }
     /// <summary>Valor total en la moneda de la factura.</summary>
-    public decimal ValueInCurrency { get; set; }
+    public decimal? ValueInCurrency { get; set; }
     /// <summary>Factor de equivalencia a dólares.</summary>
     public decimal? CurrencyFactor { get; set; }
     /// <summary>Valor en dólares.</summary>
@@ -34,12 +34,14 @@ public class InvoiceEntity
     public string ReadSource { get; set; } = null!;
     /// <summary>Revisada por el Capturador.</summary>
     public bool IsConfirmed { get; set; }
+    /// <summary>Avisos de la lectura automática para el Capturador (datos no encontrados, diferencia contra el total).</summary>
+    public List<string> ReadWarnings { get; set; } = [];
 
     public ReferenciaEntity Referencia { get; set; } = null!;
     public DocumentEntity? Document { get; set; }
-    public SupplierEntity Supplier { get; set; } = null!;
-    public CurrencyEntity Currency { get; set; } = null!;
-    public IncotermEntity Incoterm { get; set; } = null!;
+    public SupplierEntity? Supplier { get; set; }
+    public CurrencyEntity? Currency { get; set; }
+    public IncotermEntity? Incoterm { get; set; }
 
     public ICollection<InvoiceLineEntity> Lines { get; set; } = [];
 }

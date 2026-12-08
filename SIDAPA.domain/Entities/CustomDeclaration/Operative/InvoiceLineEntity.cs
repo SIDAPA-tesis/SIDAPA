@@ -12,26 +12,26 @@ public class InvoiceLineEntity
     /// <summary>Factura.</summary>
     public int InvoiceId { get; set; }
     /// <summary>Número de parte.</summary>
-    public string PartNumber { get; set; } = null!;
+    public string? PartNumber { get; set; }
     /// <summary>Descripción en la factura.</summary>
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; }
     /// <summary>Cantidad comercial.</summary>
-    public decimal Quantity { get; set; }
+    public decimal? Quantity { get; set; }
     /// <summary>Unidad comercial.</summary>
-    public string UnitCode { get; set; } = null!;
+    public string? UnitCode { get; set; }
     /// <summary>Precio unitario.</summary>
-    public decimal UnitPrice { get; set; }
+    public decimal? UnitPrice { get; set; }
     /// <summary>Importe.</summary>
-    public decimal Amount { get; set; }
+    public decimal? Amount { get; set; }
     /// <summary>País de origen.</summary>
-    public string OriginCountryCode { get; set; } = null!;
+    public string? OriginCountryCode { get; set; }
     /// <summary>Porcentaje de seguridad de la lectura.</summary>
     public decimal? Confidence { get; set; }
     /// <summary>Producto del catálogo de partes.</summary>
     public int? ProductId { get; set; }
 
     public InvoiceEntity Invoice { get; set; } = null!;
-    public UnitOfMeasureEntity Unit { get; set; } = null!;
-    public CountryEntity OriginCountry { get; set; } = null!;
+    public UnitOfMeasureEntity? Unit { get; set; }
+    public CountryEntity? OriginCountry { get; set; }
     public ProductEntity? Product { get; set; }
 }

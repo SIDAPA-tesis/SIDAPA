@@ -3,9 +3,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using SIDAPA.application.Interface.CaseFile.Documents;
 using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.application.Interface.Core;
+using SIDAPA.application.Interface.CustomDeclaration.Invoices;
 using SIDAPA.application.Services.CaseFile.Documents;
 using SIDAPA.application.Services.CaseFile.Expediente;
 using SIDAPA.application.Services.Core;
+using SIDAPA.application.Services.CustomDeclaration.Invoices;
 
 namespace SIDAPA.application
 {
@@ -20,6 +22,7 @@ namespace SIDAPA.application
             services.AddScoped<IArrivalNoticeService, ArrivalNoticeService>();   // SCRUM-46
             services.AddScoped<IDocumentRequestService, DocumentRequestService>();   // SCRUM-64 (HU-05)
             services.AddScoped<IExpedienteReviewService, ExpedienteReviewService>();   // SCRUM-55 (HU-03)
+            services.AddScoped<IInvoiceReadingService, InvoiceReadingService>();   // SCRUM-73 (HU-06)
             services.AddSingleton<IPermisosService, PermisosService>();
 
             return services;

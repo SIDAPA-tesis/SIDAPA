@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SIDAPA.domain.Entities.Core.Operative;
 using SIDAPA.domain.Entities.CustomDeclaration.Catalogs;
+using SIDAPA.domain.Rules.CustomDeclaration;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
 
 namespace SIDAPA.infraestructure.Persistence.Configurations.CustomDeclaration.Operative;
@@ -17,7 +18,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntity>
         builder.Property(x => x.ReferenciaId).HasColumnName("id_referencia");
         builder.Property(x => x.DocumentId).HasColumnName("id_documento");
         builder.Property(x => x.SupplierId).HasColumnName("id_proveedor");
-        builder.Property(x => x.InvoiceNumber).HasColumnName("numero_factura").HasMaxLength(40);
+        builder.Property(x => x.InvoiceNumber).HasColumnName("numero_factura").HasMaxLength(InvoiceReadingRule.MaxInvoiceNumberLength);
         builder.Property(x => x.InvoiceDate).HasColumnName("fecha_factura");
         builder.Property(x => x.CurrencyCode).HasColumnName("clave_moneda").HasMaxLength(3).IsFixedLength();
         builder.Property(x => x.IncotermCode).HasColumnName("incoterm").HasMaxLength(3).IsFixedLength();
@@ -26,6 +27,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntity>
         builder.Property(x => x.ValueInUsd).HasColumnName("valor_dolares").HasPrecision(16, 2);
         builder.Property(x => x.ReadSource).HasColumnName("origen_lectura").HasMaxLength(10);
         builder.Property(x => x.IsConfirmed).HasColumnName("confirmada");
+        builder.Property(x => x.ReadWarnings).HasColumnName("avisos_lectura").HasDefaultValueSql("'{}'::text[]");
 
         builder.HasOne(x => x.Referencia)
             .WithMany(x => x.Invoices)

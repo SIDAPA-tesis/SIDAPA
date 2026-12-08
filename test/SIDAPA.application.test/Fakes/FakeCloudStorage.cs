@@ -23,8 +23,12 @@ public sealed class FakeCloudStorage : ICloudStorageService
         return new CloudStorageObject(request.ObjectPath, copy.Length, request.ContentType);
     }
 
-    public Task<CloudStorageDownloadResult> DownloadAsync(string objectPath, CancellationToken ct = default) =>
-        throw new NotSupportedException("Ningún servicio de application descarga del bucket todavía.");
+    public Task<CloudStorageDownloadResult> DownloadAsync(string objectPath, CancellationToken ct = default)
+    {
+        var bytes = Uploaded[objectPath];
+        var contentType = ContentTypes.GetValueOrDefault(objectPath, "application/octet-stream");
+        return Task.FromResult(new CloudStorageDownloadResult(new MemoryStream(bytes), contentType, bytes.Length));
+    }
 
     public Task DeleteAsync(string objectPath, CancellationToken ct = default)
     {

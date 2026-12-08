@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SIDAPA.domain.Entities.CustomDeclaration.Catalogs;
+using SIDAPA.domain.Rules.CustomDeclaration;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
 
 namespace SIDAPA.infraestructure.Persistence.Configurations.CustomDeclaration.Operative;
@@ -14,8 +15,8 @@ public class InvoiceLineConfiguration : IEntityTypeConfiguration<InvoiceLineEnti
 
         builder.Property(x => x.Id).HasColumnName("id_renglon").UseIdentityAlwaysColumn();
         builder.Property(x => x.InvoiceId).HasColumnName("id_factura");
-        builder.Property(x => x.PartNumber).HasColumnName("numero_parte").HasMaxLength(50);
-        builder.Property(x => x.Description).HasColumnName("descripcion").HasMaxLength(300);
+        builder.Property(x => x.PartNumber).HasColumnName("numero_parte").HasMaxLength(InvoiceReadingRule.MaxPartNumberLength);
+        builder.Property(x => x.Description).HasColumnName("descripcion").HasMaxLength(InvoiceReadingRule.MaxDescriptionLength);
         builder.Property(x => x.Quantity).HasColumnName("cantidad").HasPrecision(14, 3);
         builder.Property(x => x.UnitCode).HasColumnName("clave_unidad").HasMaxLength(2);
         builder.Property(x => x.UnitPrice).HasColumnName("precio_unitario").HasPrecision(16, 5);
