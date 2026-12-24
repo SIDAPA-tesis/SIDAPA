@@ -15,7 +15,8 @@ public record DocumentoRecibidoViewModel(
     bool Seleccionado,
     bool PuedeMarcar,
     int? VistaPreviaAbierta,
-    string? Nota)
+    string? Nota,
+    bool EsFactura)
 {
     public static readonly DocumentStatusEnum[] Marcas =
         [DocumentStatusEnum.CORRECTO, DocumentStatusEnum.FALTANTE, DocumentStatusEnum.ERROR];

@@ -17,6 +17,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="TestInvoices\expected-invoices.json" LogicalName="expected-invoices.json" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\SIDAPA.application\SIDAPA.application.csproj" />
       <ProjectReference Include="..\SIDAPA.domain\SIDAPA.domain.csproj" />
     </ItemGroup>

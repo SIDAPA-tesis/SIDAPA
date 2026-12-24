@@ -63,7 +63,8 @@ public class ExpedienteDetalleViewModel
             .Select(d => new DocumentoRecibidoViewModel(
                 review.Detail.Id, d.Id, d.TypeName, d.FileName, Tamano(d.SizeInBytes), d.Status, d.UploadedByName,
                 SolicitudesPendientesViewModel.HoraLocal(d.UploadedAt, zonaHoraria),
-                d.Id == VistaPrevia?.DocumentId, PuedeMarcar, VistaPrevia?.DocumentId, d.Note))
+                d.Id == VistaPrevia?.DocumentId, PuedeMarcar, VistaPrevia?.DocumentId, d.Note,
+                d.Type == DocumentTypeEnum.FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR))
             .ToList();
 
         Requisitos = review.Checklist

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factura SINTETICA de prueba (SCRUM-75): sin sello ni timbre, sin validez fiscal. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:cce20="http://www.sat.gob.mx/ComercioExterior20" Version="4.0" Serie="A" Folio="2602004783" Fecha="2026-02-10T12:30:00" SubTotal="166320.40" Moneda="USD" Total="166320.40" TipoDeComprobante="I" Exportacion="02" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="SIS900101AB1" Nombre="SISLEY MEXICO SA DE CV" RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="XEXX010101000" Nombre="COMPRADOR DE PRUEBA INC" UsoCFDI="S01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-001" Cantidad="120" ClaveUnidad="H87" Descripcion="Crema hidratante de día 50 ml" ValorUnitario="145.50" Importe="17460.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-002" Cantidad="96" ClaveUnidad="H87" Descripcion="Crema de noche 50 ml" ValorUnitario="162.75" Importe="15624.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-003" Cantidad="80" ClaveUnidad="H87" Descripcion="Sérum facial 30 ml" ValorUnitario="210.00" Importe="16800.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-004" Cantidad="150" ClaveUnidad="H87" Descripcion="Loción tónica 250 ml" ValorUnitario="58.40" Importe="8760.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-005" Cantidad="144" ClaveUnidad="H87" Descripcion="Desmaquillante 125 ml" ValorUnitario="42.25" Importe="6084.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-006" Cantidad="72" ClaveUnidad="H87" Descripcion="Mascarilla facial 60 ml" ValorUnitario="98.90" Importe="7120.80" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-007" Cantidad="60" ClaveUnidad="H87" Descripcion="Contorno de ojos 15 ml" ValorUnitario="187.35" Importe="11241.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-008" Cantidad="100" ClaveUnidad="H87" Descripcion="Protector solar 40 ml" ValorUnitario="112.80" Importe="11280.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-009" Cantidad="90" ClaveUnidad="H87" Descripcion="Base de maquillaje 30 ml" ValorUnitario="96.60" Importe="8694.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-010" Cantidad="48" ClaveUnidad="H87" Descripcion="Polvo compacto 12 g" ValorUnitario="74.95" Importe="3597.60" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-011" Cantidad="200" ClaveUnidad="H87" Descripcion='Labial "Rouge &amp; Rose" 3.4 g' ValorUnitario="39.15" Importe="7830.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-012" Cantidad="85" ClaveUnidad="H87" Descripcion="Perfume 100 ml" ValorUnitario="176.20" Importe="14977.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-013" Cantidad="10" ClaveUnidad="H87" Descripcion="Estuche de regalo" ValorUnitario="3685.20" Importe="36852.00" ObjetoImp="01"/>
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <cce20:ComercioExterior Version="2.0" Incoterm="FOB">
+      <cce20:Emisor>
+        <cce20:Domicilio Calle="Av. Vallarta" NumeroExterior="123" Colonia="0045" Municipio="039" Estado="JAL" Pais="MEX" CodigoPostal="44100"/>
+      </cce20:Emisor>
+      <cce20:Mercancias>
+        <cce20:Mercancia NoIdentificacion="SIS-001" CantidadAduana="120" UnidadAduana="06" ValorUnitarioAduana="145.50" ValorDolares="17460.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-002" CantidadAduana="96" UnidadAduana="06" ValorUnitarioAduana="162.75" ValorDolares="15624.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-003" CantidadAduana="80" UnidadAduana="06" ValorUnitarioAduana="210.00" ValorDolares="16800.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-004" CantidadAduana="150" UnidadAduana="06" ValorUnitarioAduana="58.40" ValorDolares="8760.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-005" CantidadAduana="144" UnidadAduana="06" ValorUnitarioAduana="42.25" ValorDolares="6084.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-006" CantidadAduana="72" UnidadAduana="06" ValorUnitarioAduana="98.90" ValorDolares="7120.80"/>
+        <cce20:Mercancia NoIdentificacion="SIS-007" CantidadAduana="60" UnidadAduana="06" ValorUnitarioAduana="187.35" ValorDolares="11241.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-008" CantidadAduana="100" UnidadAduana="06" ValorUnitarioAduana="112.80" ValorDolares="11280.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-009" CantidadAduana="90" UnidadAduana="06" ValorUnitarioAduana="96.60" ValorDolares="8694.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-010" CantidadAduana="48" UnidadAduana="06" ValorUnitarioAduana="74.95" ValorDolares="3597.60"/>
+        <cce20:Mercancia NoIdentificacion="SIS-011" CantidadAduana="200" UnidadAduana="06" ValorUnitarioAduana="39.15" ValorDolares="7830.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-012" CantidadAduana="85" UnidadAduana="06" ValorUnitarioAduana="176.20" ValorDolares="14977.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-013" CantidadAduana="10" UnidadAduana="06" ValorUnitarioAduana="3685.20" ValorDolares="36852.00"/>
+      </cce20:Mercancias>
+    </cce20:ComercioExterior>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

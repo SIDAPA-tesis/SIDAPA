@@ -122,6 +122,66 @@ public class InvoiceRepositoryTests(PostgresFixture db)
         active.Currencies.ShouldBe(new HashSet<string> { "XTS" });
     }
 
+    [Fact]
+    public async Task FilterActiveCodesAsync_ClavesDelJuegoDePrueba_VienenSembradasPorLasMigraciones()
+    {
+        await using var context = db.CreateContext();
+        var requested = new CatalogCodesDto(new HashSet<string> { "USD", "EUR" }, new HashSet<string> { "FOB", "DAP" },
+            new HashSet<string> { "3", "6", "12" }, new HashSet<string> { "MEX" });
+
+        var active = await new InvoiceRepository(context).FilterActiveCodesAsync(requested, _ct);
+
+        active.Currencies.ShouldBe(requested.Currencies, ignoreOrder: true);
+        active.Incoterms.ShouldBe(requested.Incoterms, ignoreOrder: true);
+        active.Units.ShouldBe(requested.Units, ignoreOrder: true);
+        active.Countries.ShouldBe(requested.Countries, ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task GetInvoiceDocumentAsync_SoloRegresaDocumentosDeTipoFactura()
+    {
+        await using var arrange = db.CreateContext();
+        var (referencia, uploaderId) = await ReferenciaAsync(arrange);
+        var factura = await TestData.DocumentAsync(arrange, referencia.Id, uploaderId);
+        var packingList = await TestData.DocumentAsync(arrange, referencia.Id, uploaderId, DocumentTypeEnum.LISTA_EMPAQUE);
+
+        await using var context = db.CreateContext();
+        var repository = new InvoiceRepository(context);
+
+        (await repository.GetInvoiceDocumentAsync(factura.Id, _ct))
+            .ShouldBe(new InvoiceDocumentDto(factura.Id, factura.FileName, referencia.Id, referencia.ReferenciaNumber));
+        (await repository.GetInvoiceDocumentAsync(packingList.Id, _ct)).ShouldBeNull();
+        (await repository.GetInvoiceDocumentAsync(int.MaxValue, _ct)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task GetLatestByFileNamesAsync_MismoArchivoDosVeces_RegresaLaUltimaLecturaConRenglonesYProveedor()
+    {
+        await using var arrange = db.CreateContext();
+        var (referencia, uploaderId) = await ReferenciaAsync(arrange);
+        var fileName = $"prueba-{Guid.NewGuid():N}.xml";
+        var latestId = 0;
+        foreach (var number in new[] { "PRIMERA", "SEGUNDA" })
+        {
+            var document = await TestData.DocumentAsync(arrange, referencia.Id, uploaderId);
+            document.FileName = fileName;
+            var saved = await TestData.InvoiceAsync(arrange, referencia.Id);
+            saved.DocumentId = document.Id;
+            saved.InvoiceNumber = number;
+            await arrange.SaveChangesAsync(_ct);
+            latestId = saved.Id;
+        }
+
+        await using var context = db.CreateContext();
+        var found = await new InvoiceRepository(context).GetLatestByFileNamesAsync([fileName, "no-existe.xml"], _ct);
+
+        found.Keys.ShouldBe([fileName]);
+        var invoice = found[fileName];
+        (invoice.Id, invoice.InvoiceNumber).ShouldBe((latestId, "SEGUNDA"));
+        invoice.Lines.ShouldHaveSingleItem().PartNumber.ShouldBe("SIS-001");
+        invoice.Supplier.ShouldNotBeNull();
+    }
+
     private static async Task<(ReferenciaEntity Referencia, int UploaderId)> ReferenciaAsync(SidapaDbContext context)
     {
         var client = await TestData.ClientAsync(context);

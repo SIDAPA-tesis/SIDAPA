@@ -1468,6 +1468,32 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasDatabaseName("uq_cat_pais_1");
 
                     b.ToTable("cat_pais", "sidapa");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "MEX",
+                            FiiiCode = "N3",
+                            IsActive = true,
+                            Name = "México (Estados Unidos Mexicanos)",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "USA",
+                            FiiiCode = "G8",
+                            IsActive = true,
+                            Name = "Estados Unidos de América",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "FRA",
+                            FiiiCode = "H5",
+                            IsActive = true,
+                            Name = "Francia (República Francesa)",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        });
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.CurrencyEntity", b =>
@@ -1496,6 +1522,29 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasName("pk_cat_moneda");
 
                     b.ToTable("cat_moneda", "sidapa");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "USD",
+                            IsActive = true,
+                            Name = "Dólar",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "EUR",
+                            IsActive = true,
+                            Name = "Euro",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "MXP",
+                            IsActive = true,
+                            Name = "Peso",
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        });
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.CustomsBrokerEntity", b =>
@@ -1887,6 +1936,96 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasName("pk_cat_incoterm");
 
                     b.ToTable("cat_incoterm", "sidapa");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "CFR",
+                            Description = "Coste y flete (puerto de destino convenido).",
+                            Group = "C",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "CIF",
+                            Description = "Coste, seguro y flete (puerto de destino convenido).",
+                            Group = "C",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "CPT",
+                            Description = "Transporte pagado hasta (el lugar de destino convenido).",
+                            Group = "C",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "CIP",
+                            Description = "Transporte y seguro pagados hasta (lugar de destino convenido).",
+                            Group = "C",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "DAP",
+                            Description = "Entregada en lugar.",
+                            Group = "D",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "DDP",
+                            Description = "Entregada derechos pagados (lugar de destino convenido).",
+                            Group = "D",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "DPU",
+                            Description = "Entregada y descargada en el lugar acordado.",
+                            Group = "D",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "EXW",
+                            Description = "En fabrica (lugar convenido).",
+                            Group = "E",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "FCA",
+                            Description = "Franco transportista (lugar designado).",
+                            Group = "F",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "FAS",
+                            Description = "Franco al costado del buque (puerto de carga convenido).",
+                            Group = "F",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "FOB",
+                            Description = "Franco a bordo (puerto de carga convenido).",
+                            Group = "F",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        });
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.PaymentMethodEntity", b =>
@@ -2274,6 +2413,162 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasName("pk_cat_unidad_medida");
 
                     b.ToTable("cat_unidad_medida", "sidapa");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "1",
+                            Description = "Kilo",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "2",
+                            Description = "Gramo",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "3",
+                            Description = "Metro lineal",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "4",
+                            Description = "Metro cuadrado",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "5",
+                            Description = "Metro cúbico",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "6",
+                            Description = "Pieza",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "7",
+                            Description = "Cabeza",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "8",
+                            Description = "Litro",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "9",
+                            Description = "Par",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "10",
+                            Description = "Kilowatt",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "11",
+                            Description = "Millar",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "12",
+                            Description = "Juego",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "13",
+                            Description = "Kilowatt/Hora",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "14",
+                            Description = "Tonelada",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "15",
+                            Description = "Barril",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "16",
+                            Description = "Gramo neto",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "17",
+                            Description = "Decenas",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "18",
+                            Description = "Cientos",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "19",
+                            Description = "Docenas",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "20",
+                            Description = "Caja",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "21",
+                            Description = "Botella",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        },
+                        new
+                        {
+                            Code = "22",
+                            Description = "Carat",
+                            IsActive = true,
+                            UpdatedOn = new DateOnly(2026, 5, 20)
+                        });
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.ValuationMethodEntity", b =>

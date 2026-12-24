@@ -1,0 +1,35 @@
+@model FilaPrecisionViewModel
+
+<tr>
+    <td class="text-break">
+        @if (Model.DocumentoId is { } documento)
+        {
+            <a asp-action="Documento" asp-route-id="@documento">@Model.Archivo</a>
+        }
+        else
+        {
+            @Model.Archivo
+        }
+        @if (Model.Errores.Count > 0)
+        {
+            <ul class="small mb-0 mt-2 ps-3">
+                @foreach (var error in Model.Errores)
+                {
+                    <li>
+                        @(error.LineNumber is { } renglon ? $"Renglón {renglon}, " : null)@CampoFactura.Etiqueta(error.Field):
+                        se esperaba «@(error.Expected ?? "vacío")» y se leyó «@(error.Read ?? "vacío")».
+                    </li>
+                }
+            </ul>
+        }
+    </td>
+    @if (Model.Leida)
+    {
+        <td class="text-end text-nowrap">@Model.Correctos de @Model.Evaluados</td>
+        <td class="text-end text-nowrap">@Model.Porcentaje?.ToString("0.0", CultureInfo.InvariantCulture) %</td>
+    }
+    else
+    {
+        <td colspan="2" class="text-end text-body-secondary">Sin leer</td>
+    }
+</tr>
