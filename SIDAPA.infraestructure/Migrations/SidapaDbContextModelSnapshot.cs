@@ -2400,6 +2400,60 @@ namespace SIDAPA.infraestructure.Migrations
                     b.ToTable("ope_contenedor", "sidapa");
                 });
 
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceChangeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_cambio");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<int>("ChangedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("campo");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_factura");
+
+                    b.Property<int?>("InvoiceLineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_renglon");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("valor_nuevo");
+
+                    b.Property<string>("OldValue")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("valor_anterior");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ope_cambio_factura");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("InvoiceLineId");
+
+                    b.HasIndex("InvoiceId", "ChangedAt")
+                        .HasDatabaseName("ix_ope_cambio_factura_1");
+
+                    b.ToTable("ope_cambio_factura", "sidapa");
+                });
+
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -3659,6 +3713,35 @@ namespace SIDAPA.infraestructure.Migrations
                     b.Navigation("ContainerType");
 
                     b.Navigation("Pedimento");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceChangeEntity", b =>
+                {
+                    b.HasOne("SIDAPA.domain.Entities.Core.Operative.UserEntity", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_cambio_factura_id_usuario");
+
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceEntity", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_cambio_factura_id_factura");
+
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineEntity", "InvoiceLine")
+                        .WithMany()
+                        .HasForeignKey("InvoiceLineId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ope_cambio_factura_id_renglon");
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("InvoiceLine");
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceEntity", b =>
