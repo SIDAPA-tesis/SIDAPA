@@ -10,6 +10,7 @@ using SIDAPA.application.Interface;
 using SIDAPA.application.Interface.Core;
 using SIDAPA.application.Interface.External.CloudStorage;
 using SIDAPA.domain.Enums.Core;
+using SIDAPA.presentation.BackgroundServices.CustomDeclaration.Invoices;
 using SIDAPA.presentation.Security;
 
 namespace SIDAPA.presentation.test;
@@ -51,6 +52,8 @@ public sealed class SidapaWebFactory : WebApplicationFactory<Program>
             services.AddSingleton(TaxScan);
             services.RemoveAll<IEmailSender>();
             services.AddSingleton(Email);
+            // Sin BD real el worker solo llenaría el log de errores; sus pruebas lo crean directamente.
+            services.Remove(services.Single(d => d.ImplementationType == typeof(InvoiceReadingWorker)));
         });
     }
 
