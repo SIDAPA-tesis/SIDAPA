@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factura SINTETICA de prueba (SCRUM-75): sin sello ni timbre, sin validez fiscal. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:cce20="http://www.sat.gob.mx/ComercioExterior20" Version="4.0" Serie="A" Folio="2602009001" Fecha="2026-02-16T12:30:00" SubTotal="919.95" Moneda="EUR" Total="919.95" TipoDeComprobante="I" Exportacion="02" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="VPR100215QX3" Nombre="VALVULAS DE PRUEBA SA DE CV" RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="XEXX010101000" Nombre="COMPRADOR DE PRUEBA INC" UsoCFDI="S01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="EXP-001" Cantidad="40" ClaveUnidad="H87" Descripcion='Válvula de bronce 1/2"' ValorUnitario="18.255" Importe="730.20" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="EXP-002" Cantidad="12.5" ClaveUnidad="H87" Descripcion="Manguera flexible" ValorUnitario="7.20" Importe="90.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="EXP-003" Cantidad="25" ClaveUnidad="H87" Descripcion="Juego de empaques" ValorUnitario="3.99" Importe="99.75" ObjetoImp="01"/>
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <cce20:ComercioExterior Version="2.0" Incoterm="DAP">
+      <cce20:Emisor>
+        <cce20:Domicilio Calle="Calle 5 de Mayo" NumeroExterior="48" NumeroInterior="B" Colonia="0312" Municipio="114" Estado="PUE" Pais="MEX" CodigoPostal="72000"/>
+      </cce20:Emisor>
+      <cce20:Mercancias>
+        <cce20:Mercancia NoIdentificacion="EXP-001" CantidadAduana="40" UnidadAduana="06" ValorUnitarioAduana="18.255" ValorDolares="730.20"/>
+        <cce20:Mercancia NoIdentificacion="EXP-002" CantidadAduana="12.5" UnidadAduana="03" ValorUnitarioAduana="7.20" ValorDolares="90.00"/>
+        <cce20:Mercancia NoIdentificacion="EXP-003" CantidadAduana="25" UnidadAduana="12" ValorUnitarioAduana="3.99" ValorDolares="99.75"/>
+      </cce20:Mercancias>
+    </cce20:ComercioExterior>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

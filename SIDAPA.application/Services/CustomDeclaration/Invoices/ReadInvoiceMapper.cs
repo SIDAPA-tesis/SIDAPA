@@ -44,6 +44,8 @@ internal sealed class ReadInvoiceMapper(CatalogCodesDto activeCodes, int? existi
             Lines = reading.Lines.Select((line, index) => ToLine(line, index + 1)).ToList()
         };
         invoice.ReadWarnings = [.. reading.Warnings, .. _warnings, .. LineWarnings()];
+        if (InvoiceTotalRule.Warning(reading.Total, reading.Lines.Select(line => line.Amount)) is { } difference)
+            invoice.ReadWarnings.Add(difference);
         return invoice;
     }
 

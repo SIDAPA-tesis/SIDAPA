@@ -1,0 +1,78 @@
+using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
+using SIDAPA.application.Interface.CustomDeclaration.Invoices;
+using SIDAPA.application.Services.CustomDeclaration.Invoices;
+using SIDAPA.domain.Entities.CustomDeclaration.Operative;
+
+namespace SIDAPA.application.test.Services.CustomDeclaration.Invoices;
+
+/// <summary>Pruebas de <see cref="InvoiceQueryService"/> (HU-06 / SCRUM-75).</summary>
+public class InvoiceQueryServiceTests
+{
+    private const int DocumentId = 31;
+    private const string FileName = "prueba-2602004788.xml";
+    private static readonly InvoiceDocumentDto Document = new(DocumentId, FileName, 7, "R-000007");
+
+    private readonly IInvoiceRepository _invoices = Substitute.For<IInvoiceRepository>();
+    private readonly IExpectedInvoiceProvider _expected = Substitute.For<IExpectedInvoiceProvider>();
+    private readonly InvoiceQueryService _service;
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
+    public InvoiceQueryServiceTests() => _service = new InvoiceQueryService(_invoices, _expected);
+
+    [Fact]
+    public async Task GetByDocumentAsync_DocumentoQueNoEsFactura_RegresaNull()
+    {
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns((InvoiceDocumentDto?)null);
+
+        (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task GetByDocumentAsync_TodaviaSinLeer_RegresaElDocumentoSinFactura()
+    {
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(DocumentId, Arg.Any<CancellationToken>()).Returns((InvoiceEntity?)null);
+
+        (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldBe(new ReadInvoiceDto(Document, null));
+    }
+
+    [Fact]
+    public async Task GetByDocumentAsync_FacturaLeida_RegresaRenglonesEnOrdenYLaDiferenciaContraElTotal()
+    {
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Invoice());
+
+        var invoice = (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldNotBeNull().Invoice.ShouldNotBeNull();
+
+        invoice.Lines.Select(line => (line.Number, line.PartNumber)).ShouldBe([(1, "P-1"), (2, "P-2")]);
+        (invoice.LinesTotal, invoice.Difference).ShouldBe((3_184_137.51m, 10.00m));
+    }
+
+    [Fact]
+    public async Task GetAccuracyAsync_UnaLeidaYOtraNo_SoloMideLaLeida()
+    {
+        const string unread = "prueba-sin-leer.xml";
+        _expected.GetAll().Returns([new ExpectedInvoiceDto(FileName, Invoice()), new ExpectedInvoiceDto(unread, Invoice())]);
+        _invoices.GetLatestByFileNamesAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, InvoiceEntity> { [FileName] = Invoice() });
+
+        var report = await _service.GetAccuracyAsync(_ct);
+
+        report.Select(item => (item.FileName, item.DocumentId)).ShouldBe([(FileName, (int?)DocumentId), (unread, null)]);
+        report[0].Accuracy.ShouldNotBeNull().Mismatches.ShouldBeEmpty();
+        report[1].Accuracy.ShouldBeNull();
+    }
+
+    private static InvoiceEntity Invoice() => new()
+    {
+        DocumentId = DocumentId,
+        ReadSource = "XML",
+        ValueInCurrency = 3_184_147.51m,
+        // Al revés a propósito: la BD no garantiza el orden de los renglones.
+        Lines = new List<InvoiceLineEntity>
+        {
+            new() { Id = 2, PartNumber = "P-2", Amount = 184_137.51m },
+            new() { Id = 1, PartNumber = "P-1", Amount = 3_000_000m }
+        }
+    };
+}

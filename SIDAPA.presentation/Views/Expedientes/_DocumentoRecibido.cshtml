@@ -18,6 +18,11 @@
     <div class="d-flex flex-wrap align-items-start gap-2 mt-2">
         <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.ReferenciaId"
            asp-route-documento="@Model.Id">Vista previa</a>
+        @if (Model.EsFactura)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-controller="Facturas" asp-action="Documento"
+               asp-route-id="@Model.Id">Ver factura leída</a>
+        }
 
         @* El documento abierto se marca desde el diálogo; aquí se repetiría el formulario con los mismos id. *@
         @if (Model.PuedeMarcar && !Model.Seleccionado)

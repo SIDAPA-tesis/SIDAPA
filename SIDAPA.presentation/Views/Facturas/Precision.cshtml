@@ -1,0 +1,44 @@
+@model PrecisionLecturaViewModel
+
+@{
+    Layout = "_dashboardLayout";
+    ViewData["Title"] = "Precisión de la lectura";
+}
+
+<h1 class="h3 mb-1">Precisión de la lectura de facturas</h1>
+<p class="text-body-secondary mb-4">
+    Compara cada factura del juego de prueba, ya leída, contra sus valores reales. Son facturas sintéticas en XML: el
+    resultado no representa a los PDF ni a las facturas de los clientes.
+</p>
+
+@if (Model.Porcentaje is { } porcentaje)
+{
+    <p class="fs-5 mb-4">
+        <strong>@porcentaje.ToString("0.0", CultureInfo.InvariantCulture) %</strong> de los campos se leyó bien:
+        @Model.Correctos de @Model.Evaluados, en @Model.Leidas de @Model.Facturas.Count facturas.
+    </p>
+}
+else
+{
+    <div class="alert alert-secondary" role="status">
+        Todavía no se lee ninguna factura de prueba. Súbelas como factura comercial en un aviso de arribo, sin cambiarles el nombre.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Factura de prueba</th>
+                <th scope="col" class="text-end">Campos correctos</th>
+                <th scope="col" class="text-end">Precisión</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var factura in Model.Facturas)
+            {
+                <partial name="_FilaPrecision" model="factura" />
+            }
+        </tbody>
+    </table>
+</div>

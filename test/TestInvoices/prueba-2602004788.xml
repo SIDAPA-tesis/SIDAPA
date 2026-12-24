@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factura SINTETICA de prueba (SCRUM-75): sin sello ni timbre, sin validez fiscal. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:cce20="http://www.sat.gob.mx/ComercioExterior20" Version="4.0" Serie="A" Folio="2602004788" Fecha="2026-02-12T12:30:00" SubTotal="3184147.51" Moneda="USD" Total="3184147.51" TipoDeComprobante="I" Exportacion="02" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="SIS900101AB1" Nombre="SISLEY MEXICO SA DE CV" RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="XEXX010101000" Nombre="COMPRADOR DE PRUEBA INC" UsoCFDI="S01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-101" Cantidad="1000" ClaveUnidad="H87" Descripcion="Perfume 50 ml" ValorUnitario="1200.00" Importe="1200000.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-102" Cantidad="800" ClaveUnidad="H87" Descripcion="Crema antiedad 50 ml" ValorUnitario="950.50" Importe="760400.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-103" Cantidad="500" ClaveUnidad="H87" Descripcion="Sérum concentrado 30 ml" ValorUnitario="1100.25" Importe="550125.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-104" Cantidad="400" ClaveUnidad="H87" Descripcion="Loción corporal 200 ml" ValorUnitario="875.00" Importe="350000.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-105" Cantidad="250" ClaveUnidad="H87" Descripcion="Aceite facial 25 ml" ValorUnitario="600.40" Importe="150100.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="53131600" NoIdentificacion="SIS-106" Cantidad="1" ClaveUnidad="H87" Descripcion="Exhibidor para tienda" ValorUnitario="173512.51" Importe="173512.51" ObjetoImp="01"/>
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <cce20:ComercioExterior Version="2.0" Incoterm="FOB">
+      <cce20:Emisor>
+        <cce20:Domicilio Calle="Av. Vallarta" NumeroExterior="123" Colonia="0045" Municipio="039" Estado="JAL" Pais="MEX" CodigoPostal="44100"/>
+      </cce20:Emisor>
+      <cce20:Mercancias>
+        <cce20:Mercancia NoIdentificacion="SIS-101" CantidadAduana="1000" UnidadAduana="06" ValorUnitarioAduana="1200.00" ValorDolares="1200000.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-102" CantidadAduana="800" UnidadAduana="06" ValorUnitarioAduana="950.50" ValorDolares="760400.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-103" CantidadAduana="500" UnidadAduana="06" ValorUnitarioAduana="1100.25" ValorDolares="550125.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-104" CantidadAduana="400" UnidadAduana="06" ValorUnitarioAduana="875.00" ValorDolares="350000.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-105" CantidadAduana="250" UnidadAduana="06" ValorUnitarioAduana="600.40" ValorDolares="150100.00"/>
+        <cce20:Mercancia NoIdentificacion="SIS-106" CantidadAduana="1" UnidadAduana="06" ValorUnitarioAduana="173512.51" ValorDolares="173512.51"/>
+      </cce20:Mercancias>
+    </cce20:ComercioExterior>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

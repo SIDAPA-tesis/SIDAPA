@@ -79,6 +79,21 @@ public class InvoiceReadingServiceTests
     }
 
     [Fact]
+    public async Task ReadAsync_RenglonesQueNoSumanElTotal_GuardaElAvisoConLaDiferencia()
+    {
+        var reading = Sisley(lineCount: 2);
+        ReaderReturns(reading with
+        {
+            Total = 3_184_147.51m,
+            Lines = [reading.Lines[0] with { Amount = 3_000_000.00m }, reading.Lines[1] with { Amount = 184_137.51m }]
+        });
+
+        await _service.ReadAsync(Document, _ct);
+
+        Saved().ReadWarnings.ShouldBe([DifferenceWarning]);
+    }
+
+    [Fact]
     public async Task ReadAsync_UnidadAduanaConCeroALaIzquierda_SeGuardaConLaClaveDelApendice7()
     {
         ReaderReturns(Sisley());
