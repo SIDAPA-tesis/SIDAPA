@@ -128,6 +128,13 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
 - Base URL `TaxScan:BaseUrl`: `http://localhost:8000` locally. In Docker it comes from `TAXSCAN_BASE_URL` in `.env`
   (default `http://host.docker.internal:8000`, the reader published on the host); point it at the reader's server
   when they run on different machines. The two compose files share no network on purpose.
+- **Automatic reading (HU-06):** `InvoiceReadingWorker` (presentation `BackgroundServices/`) polls every 10 s for
+  invoice documents (`FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR`) without an `ope_factura` row, and
+  `InvoiceReadingService` downloads each from the bucket, reads it and saves Factura + Renglones (+ supplier, reused
+  by tax id). Only formats in `InvoiceReadingRule.ReadableExtensions` are sent (XML today). A failed document is
+  retried after 15 min.
+- Read fields are nullable: what the reader can't find, or a code not active in its Anexo 22 catalog, is saved as
+  `null` with a message in `ope_factura.avisos_lectura`; `confirmada = false` until the Capturador reviews it.
 
 ## Front-end (views)
 
