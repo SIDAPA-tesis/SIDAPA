@@ -34,8 +34,8 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
     {
         var lines = invoice.Lines
             .OrderBy(line => line.Id)
-            .Select((line, index) => new InvoiceDetailLineDto(index + 1, line.PartNumber, line.Description, line.Quantity,
-                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode, LowConfidence(line.FieldConfidence)))
+            .Select((line, index) => new InvoiceDetailLineDto(line.Id, index + 1, line.PartNumber, line.Description, line.Quantity,
+                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode, line.WeightKg, LowConfidence(line.FieldConfidence)))
             .ToList();
         var linesTotal = InvoiceTotalRule.LinesTotal(lines.Select(line => line.Amount));
 
@@ -53,7 +53,9 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
             linesTotal,
             InvoiceTotalRule.Difference(invoice.ValueInCurrency, linesTotal),
             invoice.ReadWarnings,
-            LowConfidence(invoice.FieldConfidence));
+            LowConfidence(invoice.FieldConfidence),
+            invoice.IsConfirmed,
+            InvoiceConfirmationRule.MissingFields(invoice.Lines));
     }
 
     private static Dictionary<string, decimal> LowConfidence(Dictionary<string, decimal> fieldConfidence) =>

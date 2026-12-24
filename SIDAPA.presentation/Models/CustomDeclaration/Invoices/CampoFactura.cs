@@ -21,6 +21,7 @@ public static class CampoFactura
         ["precio_unitario"] = "Precio unitario",
         ["importe"] = "Importe",
         ["clave_pais_origen"] = "País de origen",
+        ["peso"] = "Peso (kg)",
     };
 
     public static string Etiqueta(string campo) => Etiquetas.GetValueOrDefault(campo, campo);

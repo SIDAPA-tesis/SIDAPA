@@ -25,6 +25,7 @@ public sealed class InvoiceReadingWorker(
         do
         {
             await ReadPendingInvoicesAsync(stoppingToken);
+            await AdvanceReferenciasAsync(stoppingToken);
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
@@ -48,6 +49,22 @@ public sealed class InvoiceReadingWorker(
 
     private bool IsDue(UnreadInvoiceDocumentDto document) =>
         !_retryAfterByDocumentId.TryGetValue(document.DocumentId, out var retryAfter) || clock.GetUtcNow() >= retryAfter;
+
+    // En cada vuelta y no al terminar de leer: la factura suele leerse antes de que el expediente esté completo.
+    public async Task AdvanceReferenciasAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var advanced = await scope.ServiceProvider.GetRequiredService<IInvoiceStatusService>().AdvanceFullyReadAsync(ct);
+            if (advanced > 0)
+                logger.LogInformation("{Count} referencias pasaron a Factura leída.", advanced);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogError(error, "No se pudo actualizar el estatus de las referencias con facturas leídas.");
+        }
+    }
 
     // Cada documento en su propio scope: si uno deja el DbContext en mal estado, no arrastra a los demás.
     private async Task ReadAsync(UnreadInvoiceDocumentDto document, CancellationToken ct)

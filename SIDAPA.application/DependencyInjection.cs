@@ -25,6 +25,8 @@ namespace SIDAPA.application
             services.AddScoped<IExpedienteReviewService, ExpedienteReviewService>();   // SCRUM-55 (HU-03)
             services.AddScoped<IInvoiceReadingService, InvoiceReadingService>();   // SCRUM-73 (HU-06)
             services.AddScoped<IInvoiceQueryService, InvoiceQueryService>();   // SCRUM-75 (HU-06)
+            services.AddScoped<IInvoiceStatusService, InvoiceStatusService>();   // SCRUM-78 (HU-07)
+            services.AddScoped<IInvoiceEditingService, InvoiceEditingService>();   // SCRUM-78 (HU-07)
             services.AddSingleton<IPermisosService, PermisosService>();
 
             return services;

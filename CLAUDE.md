@@ -135,6 +135,9 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
   retried after 15 min.
 - Read fields are nullable: what the reader can't find, or a code not active in its Anexo 22 catalog, is saved as
   `null` with a message in `ope_factura.avisos_lectura`; `confirmada = false` until the Capturador reviews it.
+- **Correction (HU-07):** `InvoiceEditingService` edits lines, recalculates the amount and logs the change; confirming
+  requires quantity, unit and unit price on every line. `InvoiceStatusService` moves the Referencia to FACTURA_LEIDA /
+  FACTURA_CONFIRMADA. The invoice total read from the document is never overwritten. See `docs/correccion-de-facturas.md`.
 - **Read confidence per field (HU-07):** the reader sends `field_confidence` (0–100 per field, keys in
   `InvoiceReadField`) for the invoice and each line; SIDAPA stores it in `confianza_campos` (jsonb) and highlights
   in yellow what is below `InvoiceReadingRule.LowConfidenceThreshold` (85 %). A field without entry is not highlighted.

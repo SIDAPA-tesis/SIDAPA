@@ -20,4 +20,16 @@ public static class InvoiceReadField
     public const string UnitPrice = "unit_price";
     public const string Amount = "amount";
     public const string OriginCountry = "origin_country";
+
+    // Columna de ope_renglon_factura (InvoiceChangeRule) y su clave del lector; el peso no se lee.
+    public static readonly IReadOnlyDictionary<string, string> ByLineColumn = new Dictionary<string, string>
+    {
+        ["numero_parte"] = PartNumber,
+        ["descripcion"] = Description,
+        ["cantidad"] = Quantity,
+        ["clave_unidad"] = Unit,
+        ["precio_unitario"] = UnitPrice,
+        ["importe"] = Amount,
+        ["clave_pais_origen"] = OriginCountry
+    };
 }

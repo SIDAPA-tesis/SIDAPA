@@ -1,0 +1,6 @@
+@model decimal?
+
+@if (Model is { } seguridad)
+{
+    <div class="form-text">Seguridad de lectura: @seguridad.ToString("0.#", CultureInfo.InvariantCulture) %.</div>
+}

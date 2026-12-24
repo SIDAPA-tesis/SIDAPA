@@ -1,15 +1,26 @@
-@model InvoiceDetailLineDto
+@model RenglonFacturaViewModel
 @{
-    var bajas = Model.LowConfidence;
+    var linea = Model.Linea;
+    var bajas = linea.LowConfidence;
 }
 
-<tr>
-    <td class="text-end">@Model.Number</td>
-    <td class="text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.PartNumber, bajas, InvoiceReadField.PartNumber)" /></td>
-    <td class="text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.Description, bajas, InvoiceReadField.Description)" /></td>
-    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Cantidad(Model.Quantity), bajas, InvoiceReadField.Quantity)" /></td>
-    <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.UnitCode, bajas, InvoiceReadField.Unit)" /></td>
-    <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.OriginCountryCode, bajas, InvoiceReadField.OriginCountry)" /></td>
-    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Precio(Model.UnitPrice), bajas, InvoiceReadField.UnitPrice)" /></td>
-    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(Model.Amount), bajas, InvoiceReadField.Amount)" /></td>
+<tr id="renglon-@linea.Id" class="@(Model.EnEdicion ? "table-active" : null)">
+    <td>
+        @linea.Number
+        @if (Model.PuedeEditar && !Model.EnEdicion)
+        {
+            <a class="btn btn-sm btn-outline-secondary d-block mt-1" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+               asp-route-renglon="@linea.Id" asp-fragment="renglon-@linea.Id" aria-label="Editar el renglón @linea.Number">Editar</a>
+        }
+    </td>
+    <td class="text-break">
+        <div class="fw-semibold"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(linea.PartNumber, bajas, InvoiceReadField.PartNumber)" /></div>
+        <partial name="_DatoLeido" model="DatoLeidoViewModel.De(linea.Description, bajas, InvoiceReadField.Description)" />
+    </td>
+    <td class="text-end text-nowrap @Model.Senal("cantidad")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Cantidad(linea.Quantity), bajas, InvoiceReadField.Quantity)" /></td>
+    <td class="@Model.Senal("clave_unidad")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(linea.UnitCode, bajas, InvoiceReadField.Unit)" /></td>
+    <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(linea.OriginCountryCode, bajas, InvoiceReadField.OriginCountry)" /></td>
+    <td class="text-end text-nowrap">@(FacturaLeidaViewModel.Cantidad(linea.WeightKg) ?? "—")</td>
+    <td class="text-end text-nowrap @Model.Senal("precio_unitario")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Precio(linea.UnitPrice), bajas, InvoiceReadField.UnitPrice)" /></td>
+    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(linea.Amount), bajas, InvoiceReadField.Amount)" /></td>
 </tr>

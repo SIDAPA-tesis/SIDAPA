@@ -167,7 +167,7 @@ public class FacturasControllerTests(SidapaWebFactory factory) : IClassFixture<S
     private static InvoiceDetailDto Invoice(decimal total, decimal difference, IReadOnlyList<string> warnings) =>
         new("A2602004788", new DateOnly(2026, 2, 12), "USD", "FOB", total, "XML",
             new InvoiceDetailSupplierDto("SISLEY MEXICO SA DE CV", "SIS900101AB1", null, "MEX"),
-            [new InvoiceDetailLineDto(1, "SIS-101", "Perfume", 1m, "6", 3_184_137.51m, 3_184_137.51m, null)],
+            [new InvoiceDetailLineDto(5, 1, "SIS-101", "Perfume", 1m, "6", 3_184_137.51m, 3_184_137.51m, null)],
             3_184_137.51m, difference, warnings);
 
     private async Task<string> HtmlAsync(string url)
