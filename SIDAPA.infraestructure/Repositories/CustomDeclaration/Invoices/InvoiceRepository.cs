@@ -39,6 +39,37 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
         await context.SaveChangesAsync(ct);
     }
 
+    public Task<InvoiceDocumentDto?> GetInvoiceDocumentAsync(int documentId, CancellationToken ct = default) =>
+        context.Documents
+            .AsNoTracking()
+            .Where(d => d.Id == documentId
+                        && d.DocumentTypeId == (short)DocumentTypeEnum.FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR)
+            .Select(d => new InvoiceDocumentDto(d.Id, d.FileName, d.ReferenciaId, d.Referencia.ReferenciaNumber))
+            .FirstOrDefaultAsync(ct);
+
+    public Task<InvoiceEntity?> GetByDocumentIdAsync(int documentId, CancellationToken ct = default) =>
+        InvoicesWithDetail()
+            .Where(i => i.DocumentId == documentId)
+            .OrderByDescending(i => i.Id)
+            .FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyDictionary<string, InvoiceEntity>> GetLatestByFileNamesAsync(
+        IReadOnlyCollection<string> fileNames, CancellationToken ct = default)
+    {
+        var latestIds = context.Invoices
+            .Where(i => i.Document != null && fileNames.Contains(i.Document.FileName))
+            .GroupBy(i => i.Document!.FileName)
+            .Select(group => group.Max(i => i.Id));
+
+        return await InvoicesWithDetail()
+            .Include(i => i.Document)
+            .Where(i => latestIds.Contains(i.Id))
+            .ToDictionaryAsync(i => i.Document!.FileName, ct);
+    }
+
+    private IQueryable<InvoiceEntity> InvoicesWithDetail() =>
+        context.Invoices.AsNoTracking().Include(i => i.Lines).Include(i => i.Supplier);
+
     private static async Task<IReadOnlySet<string>> FilterAsync(
         IQueryable<string> activeCodes, IReadOnlySet<string> requested, CancellationToken ct)
     {

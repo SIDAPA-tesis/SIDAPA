@@ -1,0 +1,57 @@
+using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
+using SIDAPA.application.Interface.CustomDeclaration.Invoices;
+using SIDAPA.domain.Entities.CustomDeclaration.Operative;
+using SIDAPA.domain.Rules.CustomDeclaration;
+
+namespace SIDAPA.application.Services.CustomDeclaration.Invoices;
+
+/// <summary>Consulta de la factura leída y de la precisión de la lectura con el juego de prueba (HU-06 / SCRUM-75).</summary>
+public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoiceProvider expectedInvoices) : IInvoiceQueryService
+{
+    public async Task<ReadInvoiceDto?> GetByDocumentAsync(int documentId, CancellationToken ct = default)
+    {
+        var document = await invoices.GetInvoiceDocumentAsync(documentId, ct);
+        if (document is null)
+            return null;
+
+        var invoice = await invoices.GetByDocumentIdAsync(documentId, ct);
+        return new ReadInvoiceDto(document, invoice is null ? null : ToDetail(invoice));
+    }
+
+    public async Task<IReadOnlyList<InvoiceAccuracyItemDto>> GetAccuracyAsync(CancellationToken ct = default)
+    {
+        var expected = expectedInvoices.GetAll();
+        var readByFileName = await invoices.GetLatestByFileNamesAsync(expected.Select(e => e.FileName).ToList(), ct);
+
+        return expected
+            .Select(e => readByFileName.TryGetValue(e.FileName, out var read)
+                ? new InvoiceAccuracyItemDto(e.FileName, read.DocumentId, InvoiceAccuracyRule.Evaluate(e.Invoice, read))
+                : new InvoiceAccuracyItemDto(e.FileName, null, null))
+            .ToList();
+    }
+
+    private static InvoiceDetailDto ToDetail(InvoiceEntity invoice)
+    {
+        var lines = invoice.Lines
+            .OrderBy(line => line.Id)
+            .Select((line, index) => new InvoiceDetailLineDto(index + 1, line.PartNumber, line.Description, line.Quantity,
+                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode))
+            .ToList();
+        var linesTotal = InvoiceTotalRule.LinesTotal(lines.Select(line => line.Amount));
+
+        return new InvoiceDetailDto(
+            invoice.InvoiceNumber,
+            invoice.InvoiceDate,
+            invoice.CurrencyCode,
+            invoice.IncotermCode,
+            invoice.ValueInCurrency,
+            invoice.ReadSource,
+            invoice.Supplier is { } supplier
+                ? new InvoiceDetailSupplierDto(supplier.Name, supplier.TaxId, supplier.Address, supplier.CountryCode)
+                : null,
+            lines,
+            linesTotal,
+            InvoiceTotalRule.Difference(invoice.ValueInCurrency, linesTotal),
+            invoice.ReadWarnings);
+    }
+}

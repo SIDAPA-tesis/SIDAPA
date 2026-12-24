@@ -7,8 +7,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using SIDAPA.application.DTOs.CaseFile.Expediente;
 using SIDAPA.application.DTOs.Core.Claves;
 using SIDAPA.application.DTOs.Core.Pedimento;
+using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 using SIDAPA.application.Interface.CaseFile.Expediente;
 using SIDAPA.application.Interface.Core;
+using SIDAPA.application.Interface.CustomDeclaration.Invoices;
 using SIDAPA.domain.Enums.Core;
 using SIDAPA.presentation.Security;
 
@@ -27,6 +29,7 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
     private readonly IClaveService _claves = Substitute.For<IClaveService>();
     private readonly INotificationService _notificaciones = Substitute.For<INotificationService>();
     private readonly IExpedienteReviewService _expedientes = Substitute.For<IExpedienteReviewService>();
+    private readonly IInvoiceQueryService _facturas = Substitute.For<IInvoiceQueryService>();
     private readonly List<WebApplicationFactory<Program>> _apps = [];
     private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
 
@@ -52,6 +55,10 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
                 null, null, null, new DateTime(2026, 11, 23, 16, 0, 0), [], [], []),
             [], CanBeReviewed: true));
 
+        _facturas.GetAccuracyAsync(Arg.Any<CancellationToken>()).Returns([]);
+        _facturas.GetByDocumentAsync(1, Arg.Any<CancellationToken>())
+            .Returns(new ReadInvoiceDto(new InvoiceDocumentDto(1, "factura.xml", 1, "R-000001"), null));
+
         var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
         {
             s.RemoveAll<IPedimentoService>();
@@ -62,6 +69,8 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
             s.AddSingleton(_notificaciones);
             s.RemoveAll<IExpedienteReviewService>();
             s.AddSingleton(_expedientes);
+            s.RemoveAll<IInvoiceQueryService>();
+            s.AddSingleton(_facturas);
         }));
         _apps.Add(app);
 
@@ -84,6 +93,8 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
     [InlineData("/Reportes", RolesEnum.ADMINISTRADOR)]
     [InlineData("/Expedientes", RolesEnum.CAPTURADOR)]
     [InlineData("/Expedientes/Detalle/1", RolesEnum.GLOSADOR)]
+    [InlineData("/Facturas/Documento/1", RolesEnum.CAPTURADOR)]
+    [InlineData("/Facturas/Precision", RolesEnum.GLOSADOR)]
     public async Task Pantalla_TodasSusHojasDeEstiloExisten(string ruta, RolesEnum rol)
     {
         _pedimentos.ObtenerAsync(1, Arg.Any<CancellationToken>())

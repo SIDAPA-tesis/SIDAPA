@@ -21,6 +21,7 @@ using SIDAPA.infraestructure.Repositories.CaseFile.Documents;
 using SIDAPA.infraestructure.Repositories.CaseFile.Expediente;
 using SIDAPA.infraestructure.Repositories.CustomDeclaration.Invoices;
 using SIDAPA.infraestructure.Security;
+using SIDAPA.infraestructure.TestInvoices;
 
 namespace SIDAPA.infraestructure;
 
@@ -80,6 +81,7 @@ public static class DependencyInjection
 
         // SCRUM-73 (HU-06): facturas leídas por sidapa-reader (el servicio se registra en AddApplication)
         services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+        services.AddSingleton<IExpectedInvoiceProvider, EmbeddedExpectedInvoiceProvider>();   // SCRUM-75
 
         // Con servidor configurado manda correos reales; si no, solo los escribe en el log.
         services.AddSingleton(email);

@@ -1,0 +1,232 @@
+[
+  {
+    "fileName": "prueba-2602004783.xml",
+    "invoice": {
+      "invoiceNumber": "A2602004783",
+      "invoiceDate": "2026-02-10",
+      "currencyCode": "USD",
+      "incotermCode": "FOB",
+      "valueInCurrency": 166320.4,
+      "supplier": {
+        "name": "SISLEY MEXICO SA DE CV",
+        "taxId": "SIS900101AB1",
+        "address": "Av. Vallarta 123, 0045, 039, JAL, 44100",
+        "countryCode": "MEX"
+      },
+      "lines": [
+        {
+          "partNumber": "SIS-001",
+          "description": "Crema hidratante de día 50 ml",
+          "quantity": 120.0,
+          "unitCode": "6",
+          "unitPrice": 145.5,
+          "amount": 17460.0
+        },
+        {
+          "partNumber": "SIS-002",
+          "description": "Crema de noche 50 ml",
+          "quantity": 96.0,
+          "unitCode": "6",
+          "unitPrice": 162.75,
+          "amount": 15624.0
+        },
+        {
+          "partNumber": "SIS-003",
+          "description": "Sérum facial 30 ml",
+          "quantity": 80.0,
+          "unitCode": "6",
+          "unitPrice": 210.0,
+          "amount": 16800.0
+        },
+        {
+          "partNumber": "SIS-004",
+          "description": "Loción tónica 250 ml",
+          "quantity": 150.0,
+          "unitCode": "6",
+          "unitPrice": 58.4,
+          "amount": 8760.0
+        },
+        {
+          "partNumber": "SIS-005",
+          "description": "Desmaquillante 125 ml",
+          "quantity": 144.0,
+          "unitCode": "6",
+          "unitPrice": 42.25,
+          "amount": 6084.0
+        },
+        {
+          "partNumber": "SIS-006",
+          "description": "Mascarilla facial 60 ml",
+          "quantity": 72.0,
+          "unitCode": "6",
+          "unitPrice": 98.9,
+          "amount": 7120.8
+        },
+        {
+          "partNumber": "SIS-007",
+          "description": "Contorno de ojos 15 ml",
+          "quantity": 60.0,
+          "unitCode": "6",
+          "unitPrice": 187.35,
+          "amount": 11241.0
+        },
+        {
+          "partNumber": "SIS-008",
+          "description": "Protector solar 40 ml",
+          "quantity": 100.0,
+          "unitCode": "6",
+          "unitPrice": 112.8,
+          "amount": 11280.0
+        },
+        {
+          "partNumber": "SIS-009",
+          "description": "Base de maquillaje 30 ml",
+          "quantity": 90.0,
+          "unitCode": "6",
+          "unitPrice": 96.6,
+          "amount": 8694.0
+        },
+        {
+          "partNumber": "SIS-010",
+          "description": "Polvo compacto 12 g",
+          "quantity": 48.0,
+          "unitCode": "6",
+          "unitPrice": 74.95,
+          "amount": 3597.6
+        },
+        {
+          "partNumber": "SIS-011",
+          "description": "Labial \"Rouge & Rose\" 3.4 g",
+          "quantity": 200.0,
+          "unitCode": "6",
+          "unitPrice": 39.15,
+          "amount": 7830.0
+        },
+        {
+          "partNumber": "SIS-012",
+          "description": "Perfume 100 ml",
+          "quantity": 85.0,
+          "unitCode": "6",
+          "unitPrice": 176.2,
+          "amount": 14977.0
+        },
+        {
+          "partNumber": "SIS-013",
+          "description": "Estuche de regalo",
+          "quantity": 10.0,
+          "unitCode": "6",
+          "unitPrice": 3685.2,
+          "amount": 36852.0
+        }
+      ]
+    }
+  },
+  {
+    "fileName": "prueba-2602004788.xml",
+    "invoice": {
+      "invoiceNumber": "A2602004788",
+      "invoiceDate": "2026-02-12",
+      "currencyCode": "USD",
+      "incotermCode": "FOB",
+      "valueInCurrency": 3184147.51,
+      "supplier": {
+        "name": "SISLEY MEXICO SA DE CV",
+        "taxId": "SIS900101AB1",
+        "address": "Av. Vallarta 123, 0045, 039, JAL, 44100",
+        "countryCode": "MEX"
+      },
+      "lines": [
+        {
+          "partNumber": "SIS-101",
+          "description": "Perfume 50 ml",
+          "quantity": 1000.0,
+          "unitCode": "6",
+          "unitPrice": 1200.0,
+          "amount": 1200000.0
+        },
+        {
+          "partNumber": "SIS-102",
+          "description": "Crema antiedad 50 ml",
+          "quantity": 800.0,
+          "unitCode": "6",
+          "unitPrice": 950.5,
+          "amount": 760400.0
+        },
+        {
+          "partNumber": "SIS-103",
+          "description": "Sérum concentrado 30 ml",
+          "quantity": 500.0,
+          "unitCode": "6",
+          "unitPrice": 1100.25,
+          "amount": 550125.0
+        },
+        {
+          "partNumber": "SIS-104",
+          "description": "Loción corporal 200 ml",
+          "quantity": 400.0,
+          "unitCode": "6",
+          "unitPrice": 875.0,
+          "amount": 350000.0
+        },
+        {
+          "partNumber": "SIS-105",
+          "description": "Aceite facial 25 ml",
+          "quantity": 250.0,
+          "unitCode": "6",
+          "unitPrice": 600.4,
+          "amount": 150100.0
+        },
+        {
+          "partNumber": "SIS-106",
+          "description": "Exhibidor para tienda",
+          "quantity": 1.0,
+          "unitCode": "6",
+          "unitPrice": 173512.51,
+          "amount": 173512.51
+        }
+      ]
+    }
+  },
+  {
+    "fileName": "prueba-2602009001.xml",
+    "invoice": {
+      "invoiceNumber": "A2602009001",
+      "invoiceDate": "2026-02-16",
+      "currencyCode": "EUR",
+      "incotermCode": "DAP",
+      "valueInCurrency": 919.95,
+      "supplier": {
+        "name": "VALVULAS DE PRUEBA SA DE CV",
+        "taxId": "VPR100215QX3",
+        "address": "Calle 5 de Mayo 48 B, 0312, 114, PUE, 72000",
+        "countryCode": "MEX"
+      },
+      "lines": [
+        {
+          "partNumber": "EXP-001",
+          "description": "Válvula de bronce 1/2\"",
+          "quantity": 40.0,
+          "unitCode": "6",
+          "unitPrice": 18.255,
+          "amount": 730.2
+        },
+        {
+          "partNumber": "EXP-002",
+          "description": "Manguera flexible",
+          "quantity": 12.5,
+          "unitCode": "3",
+          "unitPrice": 7.2,
+          "amount": 90.0
+        },
+        {
+          "partNumber": "EXP-003",
+          "description": "Juego de empaques",
+          "quantity": 25.0,
+          "unitCode": "12",
+          "unitPrice": 3.99,
+          "amount": 99.75
+        }
+      ]
+    }
+  }
+]

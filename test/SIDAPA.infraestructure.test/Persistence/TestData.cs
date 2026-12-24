@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using SIDAPA.domain.Entities.Core.Operative;
-using SIDAPA.domain.Entities.CustomDeclaration.Catalogs;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
 using SIDAPA.domain.Enums.Core;
 using SIDAPA.infraestructure.Persistence;
@@ -124,11 +123,10 @@ public static class TestData
 
     /// <summary>
     /// Factura de importación (USD, FOB) con un renglón, de un proveedor nuevo. Los catálogos que usa (moneda,
-    /// incoterm, unidad y país) no vienen en las migraciones: se crean aquí la primera vez.
+    /// incoterm, unidad y país) los siembra la migración SeedInvoiceCatalogs.
     /// </summary>
     public static async Task<InvoiceEntity> InvoiceAsync(SidapaDbContext context, int referenciaId)
     {
-        await EnsureInvoiceCatalogsAsync(context);
         var suffix = Unique();
         var supplier = new SupplierEntity { Name = $"Proveedor {suffix}", TaxId = suffix, Address = "Paris", CountryCode = "FRA" };
         context.Suppliers.Add(supplier);
@@ -162,18 +160,5 @@ public static class TestData
         context.Invoices.Add(invoice);
         await context.SaveChangesAsync();
         return invoice;
-    }
-
-    private static async Task EnsureInvoiceCatalogsAsync(SidapaDbContext context)
-    {
-        if (!await context.Currencies.AnyAsync(x => x.Code == "USD"))
-            context.Currencies.Add(new CurrencyEntity { Code = "USD", Name = "Dólar estadounidense", IsActive = true });
-        if (!await context.Incoterms.AnyAsync(x => x.Code == "FOB"))
-            context.Incoterms.Add(new IncotermEntity { Code = "FOB", Description = "Libre a bordo", Group = "F", IsActive = true });
-        if (!await context.UnitsOfMeasure.AnyAsync(x => x.Code == "6"))
-            context.UnitsOfMeasure.Add(new UnitOfMeasureEntity { Code = "6", Description = "Pieza", IsActive = true });
-        if (!await context.Countries.AnyAsync(x => x.Code == "FRA"))
-            context.Countries.Add(new CountryEntity { Code = "FRA", FiiiCode = "FR", Name = "Francia", IsActive = true });
-        await context.SaveChangesAsync();
     }
 }
