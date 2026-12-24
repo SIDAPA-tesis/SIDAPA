@@ -1,12 +1,15 @@
 @model InvoiceDetailLineDto
+@{
+    var bajas = Model.LowConfidence;
+}
 
 <tr>
     <td class="text-end">@Model.Number</td>
-    <td class="text-break">@(Model.PartNumber ?? "No encontrado")</td>
-    <td class="text-break">@(Model.Description ?? "No encontrado")</td>
-    <td class="text-end text-nowrap">@(Model.Quantity?.ToString("#,0.###", CultureInfo.InvariantCulture) ?? "No encontrado")</td>
-    <td>@(Model.UnitCode ?? "No encontrado")</td>
-    <td>@(Model.OriginCountryCode ?? "No encontrado")</td>
-    <td class="text-end text-nowrap">@(Model.UnitPrice?.ToString("#,0.00###", CultureInfo.InvariantCulture) ?? "No encontrado")</td>
-    <td class="text-end text-nowrap">@FacturaLeidaViewModel.Importe(Model.Amount)</td>
+    <td class="text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.PartNumber, bajas, InvoiceReadField.PartNumber)" /></td>
+    <td class="text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.Description, bajas, InvoiceReadField.Description)" /></td>
+    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Cantidad(Model.Quantity), bajas, InvoiceReadField.Quantity)" /></td>
+    <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.UnitCode, bajas, InvoiceReadField.Unit)" /></td>
+    <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(Model.OriginCountryCode, bajas, InvoiceReadField.OriginCountry)" /></td>
+    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Precio(Model.UnitPrice), bajas, InvoiceReadField.UnitPrice)" /></td>
+    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(Model.Amount), bajas, InvoiceReadField.Amount)" /></td>
 </tr>

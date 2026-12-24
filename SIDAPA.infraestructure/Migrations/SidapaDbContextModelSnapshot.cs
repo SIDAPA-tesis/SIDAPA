@@ -2773,6 +2773,13 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id_documento");
 
+                    b.Property<string>("FieldConfidence")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("confianza_campos")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
                     b.Property<string>("IncotermCode")
                         .HasMaxLength(3)
                         .HasColumnType("character(3)")
@@ -2862,6 +2869,13 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("descripcion");
+
+                    b.Property<string>("FieldConfidence")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("confianza_campos")
+                        .HasDefaultValueSql("'{}'::jsonb");
 
                     b.Property<int>("InvoiceId")
                         .HasColumnType("integer")

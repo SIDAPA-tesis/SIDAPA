@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -92,6 +93,47 @@ public class FacturasControllerTests(SidapaWebFactory factory) : IClassFixture<S
 
         html.ShouldContain("La suma coincide con el total");
         html.ShouldNotContain("Revisa estos datos");
+    }
+
+    [Fact]
+    public async Task Documento_DatosConBajaSeguridad_SeResaltanEnAmarilloConSuPorcentaje()
+    {
+        var invoice = Invoice(total: 3_184_137.51m, difference: 0m, []);
+        GivenInvoice(invoice with
+        {
+            LowConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 70m },
+            Lines = [invoice.Lines[0] with { LowConfidence = new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62.5m } }]
+        });
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldContain("En amarillo</mark>: datos leídos con seguridad menor a 85 %");
+        html.ShouldContain("""<mark class="rounded px-1" title="Seguridad de lectura: 70 %">FOB""");
+        html.ShouldContain("""<mark class="rounded px-1" title="Seguridad de lectura: 62.5 %">3,184,137.51""");
+        html.ShouldContain("(baja seguridad de lectura: 62.5 %)");
+        Regex.Matches(html, "<mark ").Count.ShouldBe(3);   // la leyenda + los dos datos
+    }
+
+    [Fact]
+    public async Task Documento_SinDatosDudosos_NoResaltaNadaNiMuestraLaLeyenda()
+    {
+        GivenInvoice(Invoice(total: 3_184_137.51m, difference: 0m, []));
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldNotContain("<mark");
+        html.ShouldNotContain("En amarillo");
+    }
+
+    [Fact]
+    public async Task Documento_Leida_MuestraLaFacturaOriginalJuntoALosDatos()
+    {
+        GivenInvoice(Invoice(total: 3_184_137.51m, difference: 0m, []));
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldContain($"""src="/Expedientes/Archivo/{DocumentId}" """.TrimEnd());
+        html.ShouldContain("Factura original");
     }
 
     [Fact]
