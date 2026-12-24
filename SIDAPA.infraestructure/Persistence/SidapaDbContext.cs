@@ -62,6 +62,7 @@ public class SidapaDbContext(DbContextOptions<SidapaDbContext> options) : DbCont
     // CustomDeclaration / Operative
     public DbSet<InvoiceEntity> Invoices => Set<InvoiceEntity>();
     public DbSet<InvoiceLineEntity> InvoiceLines => Set<InvoiceLineEntity>();
+    public DbSet<InvoiceChangeEntity> InvoiceChanges => Set<InvoiceChangeEntity>();
     public DbSet<ProductEntity> Products => Set<ProductEntity>();
     public DbSet<PedimentoEntity> Pedimentos => Set<PedimentoEntity>();
     public DbSet<PedimentoTransportEntity> PedimentoTransports => Set<PedimentoTransportEntity>();
