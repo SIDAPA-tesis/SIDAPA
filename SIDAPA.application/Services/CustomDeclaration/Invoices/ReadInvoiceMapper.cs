@@ -40,6 +40,7 @@ internal sealed class ReadInvoiceMapper(CatalogCodesDto activeCodes, int? existi
             IncotermCode = Active(reading.Incoterm, activeCodes.Incoterms, "el incoterm", IncotermCatalog),
             ValueInCurrency = reading.Total,
             ReadSource = reading.ReadSource,
+            FieldConfidence = ValidConfidence(reading.FieldConfidence),
             Lines = reading.Lines.Select((line, index) => ToLine(line, index + 1)).ToList()
         };
         invoice.ReadWarnings = [.. reading.Warnings, .. _warnings, .. LineWarnings()];
@@ -69,8 +70,16 @@ internal sealed class ReadInvoiceMapper(CatalogCodesDto activeCodes, int? existi
         UnitPrice = line.UnitPrice,
         Amount = line.Amount,
         OriginCountryCode = Active(line.OriginCountry, activeCodes.Countries, "el país de origen", CountryCatalog, lineNumber),
-        Confidence = line.Confidence
+        Confidence = line.Confidence,
+        FieldConfidence = ValidConfidence(line.FieldConfidence)
     };
+
+    // Un % fuera de 0–100 no es una seguridad de lectura: se descarta en vez de resaltar (o no) con un dato falso.
+    private static Dictionary<string, decimal> ValidConfidence(IReadOnlyDictionary<string, decimal>? confidence) =>
+        confidence?
+            .Where(pair => !string.IsNullOrWhiteSpace(pair.Key) && InvoiceReadingRule.IsValidConfidence(pair.Value))
+            .ToDictionary(pair => pair.Key, pair => pair.Value)
+        ?? [];
 
     private string? Fit(string? value, int maxLength, string label, int? lineNumber = null)
     {

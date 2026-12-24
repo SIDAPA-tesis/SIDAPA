@@ -8,5 +8,6 @@ public record InvoiceLineDto(
     decimal? UnitPrice,
     decimal? Amount,
     string? OriginCountry,
-    decimal? Confidence
+    decimal? Confidence,
+    IReadOnlyDictionary<string, decimal>? FieldConfidence = null
 );

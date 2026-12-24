@@ -10,6 +10,14 @@ public static class InvoiceReadingRule
     public const int MaxSupplierTaxIdLength = 30;
     public const int MaxSupplierAddressLength = 250;
 
+    // HU-07: por debajo de este % el dato se resalta en amarillo para que el Capturador lo revise.
+    public const decimal LowConfidenceThreshold = 85m;
+    public const decimal MaxConfidence = 100m;
+
+    public static bool IsLowConfidence(decimal? confidence) => confidence < LowConfidenceThreshold;
+
+    public static bool IsValidConfidence(decimal confidence) => confidence is >= 0 and <= MaxConfidence;
+
     // Solo los formatos que el lector ya sabe leer; PDF y Excel entran cuando existan sus lectores.
     public static readonly IReadOnlyList<string> ReadableExtensions = [".xml"];
 

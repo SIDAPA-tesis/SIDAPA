@@ -1,3 +1,4 @@
+using System.Globalization;
 using SIDAPA.domain.Rules.CustomDeclaration;
 
 namespace SIDAPA.domain.test.Rules.CustomDeclaration;
@@ -22,4 +23,16 @@ public class InvoiceReadingRuleTests
     [InlineData("00", "0")]
     public void NormalizeUnitCode_QuitaLosCerosALaIzquierdaComoElApendice7(string code, string expected) =>
         InvoiceReadingRule.NormalizeUnitCode(code).ShouldBe(expected);
+
+    [Theory]
+    [InlineData("84.99", true)]
+    [InlineData("0", true)]
+    [InlineData("85", false)]   // el umbral ya no es baja seguridad
+    [InlineData("100", false)]
+    public void IsLowConfidence_MenosDe85PorCientoEsBajaSeguridad(string confidence, bool expected) =>
+        InvoiceReadingRule.IsLowConfidence(decimal.Parse(confidence, CultureInfo.InvariantCulture)).ShouldBe(expected);
+
+    [Fact]
+    public void IsLowConfidence_SinDatoDeSeguridad_NoSeResalta() =>
+        InvoiceReadingRule.IsLowConfidence(null).ShouldBeFalse();
 }
