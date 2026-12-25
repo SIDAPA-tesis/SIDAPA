@@ -30,7 +30,16 @@ public class InvoiceEntity
     public decimal? CurrencyFactor { get; set; }
     /// <summary>Valor en dólares.</summary>
     public decimal? ValueInUsd { get; set; }
-    /// <summary>XML, OCR o Layout.</summary>
+    /// <summary>Fletes, seguros, embalajes y otros incrementables; solo los trae el layout de Excel.</summary>
+    public decimal? Freight { get; set; }
+    public decimal? Insurance { get; set; }
+    public decimal? Packaging { get; set; }
+    public decimal? OtherIncrementables { get; set; }
+    /// <summary>Método de valoración como viene en el layout; se valida contra el Apéndice 11 al armar el pedimento.</summary>
+    public string? ValuationMethodCode { get; set; }
+    /// <summary>País de facturación.</summary>
+    public string? BillingCountryCode { get; set; }
+    /// <summary>XML, OCR, Layout (PDF con texto) o Excel (layout de facturas).</summary>
     public string ReadSource { get; set; } = null!;
     /// <summary>Revisada por el Capturador.</summary>
     public bool IsConfirmed { get; set; }
@@ -44,6 +53,7 @@ public class InvoiceEntity
     public SupplierEntity? Supplier { get; set; }
     public CurrencyEntity? Currency { get; set; }
     public IncotermEntity? Incoterm { get; set; }
+    public CountryEntity? BillingCountry { get; set; }
 
     public ICollection<InvoiceLineEntity> Lines { get; set; } = [];
 }

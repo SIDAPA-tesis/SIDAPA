@@ -29,5 +29,6 @@ public static class InvoiceReadWarningRule
     private static bool IsAbout(string warning, string label) =>
         warning == $"No se encontró {label}."
         || warning.StartsWith($"No se guardó {label} «", StringComparison.Ordinal)
-        || warning.StartsWith($"Se recortó {label} a ", StringComparison.Ordinal);
+        || warning.StartsWith($"Se recortó {label} a ", StringComparison.Ordinal)
+        || warning.StartsWith(InvoiceLayoutRule.DefaultNoticePrefix(label), StringComparison.Ordinal);
 }

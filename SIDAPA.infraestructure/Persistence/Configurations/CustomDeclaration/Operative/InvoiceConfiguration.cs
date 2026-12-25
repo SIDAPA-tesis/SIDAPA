@@ -25,6 +25,12 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntity>
         builder.Property(x => x.ValueInCurrency).HasColumnName("valor_moneda").HasPrecision(16, 2);
         builder.Property(x => x.CurrencyFactor).HasColumnName("factor_moneda").HasPrecision(14, 8);
         builder.Property(x => x.ValueInUsd).HasColumnName("valor_dolares").HasPrecision(16, 2);
+        builder.Property(x => x.Freight).HasColumnName("fletes").HasPrecision(16, 2);
+        builder.Property(x => x.Insurance).HasColumnName("seguros").HasPrecision(16, 2);
+        builder.Property(x => x.Packaging).HasColumnName("embalajes").HasPrecision(16, 2);
+        builder.Property(x => x.OtherIncrementables).HasColumnName("otros_incrementables").HasPrecision(16, 2);
+        builder.Property(x => x.ValuationMethodCode).HasColumnName("clave_metodo_valoracion").HasMaxLength(InvoiceLayoutRule.MaxValuationMethodLength);
+        builder.Property(x => x.BillingCountryCode).HasColumnName("clave_pais_facturacion").HasMaxLength(3).IsFixedLength();
         builder.Property(x => x.ReadSource).HasColumnName("origen_lectura").HasMaxLength(10);
         builder.Property(x => x.IsConfirmed).HasColumnName("confirmada");
         builder.Property(x => x.ReadWarnings).HasColumnName("avisos_lectura").HasDefaultValueSql("'{}'::text[]");
@@ -58,6 +64,12 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntity>
             .WithMany()
             .HasForeignKey(x => x.IncotermCode)
             .HasConstraintName("fk_ope_factura_incoterm")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.BillingCountry)
+            .WithMany()
+            .HasForeignKey(x => x.BillingCountryCode)
+            .HasConstraintName("fk_ope_factura_clave_pais_facturacion")
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

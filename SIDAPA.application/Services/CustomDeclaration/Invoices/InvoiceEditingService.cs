@@ -34,7 +34,7 @@ public class InvoiceEditingService(
         await EnsureActiveCodesAsync(edit, ct);
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
-        var invoice = await LockForEditAsync(edit.DocumentId, ct);
+        var invoice = await LockForEditAsync(edit.Invoice, ct);
         var before = Copy(invoice);
         var staleWarning = TotalWarning(invoice);
 
@@ -64,7 +64,7 @@ public class InvoiceEditingService(
         await EnsureActiveCodesAsync(edit, ct);
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
-        var invoice = await LockForEditAsync(edit.DocumentId, ct);
+        var invoice = await LockForEditAsync(edit.Invoice, ct);
         var lines = invoice.Lines.OrderBy(line => line.Id).ToList();
         var index = lines.FindIndex(line => line.Id == edit.LineId);
         if (index < 0)
@@ -89,10 +89,10 @@ public class InvoiceEditingService(
             InvoiceTotalRule.LinesTotal(lines.Select(l => l.Amount)));
     }
 
-    public async Task<ReferenciaStatusEnum?> ConfirmAsync(int documentId, int userId, CancellationToken ct = default)
+    public async Task<ReferenciaStatusEnum?> ConfirmAsync(InvoiceKey key, int userId, CancellationToken ct = default)
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
-        var invoice = await LockForEditAsync(documentId, ct);
+        var invoice = await LockForEditAsync(key, ct);
         InvoiceConfirmationRule.EnsureCanConfirm(invoice);
 
         invoice.IsConfirmed = true;
@@ -105,12 +105,12 @@ public class InvoiceEditingService(
 
     // El candado va antes de leer: dos Capturadores sobre la misma referencia pasan uno tras otro, y nadie corrige una
     // factura que otro acaba de confirmar.
-    private async Task<InvoiceEntity> LockForEditAsync(int documentId, CancellationToken ct)
+    private async Task<InvoiceEntity> LockForEditAsync(InvoiceKey key, CancellationToken ct)
     {
-        var document = await invoices.GetInvoiceDocumentAsync(documentId, ct) ?? throw new InvoiceNotFoundException();
+        var document = await invoices.GetInvoiceDocumentAsync(key.DocumentId, ct) ?? throw new InvoiceNotFoundException();
         await referencias.LockStatusAsync(document.ReferenciaId, ct);
 
-        var invoice = await invoices.GetForEditAsync(documentId, ct) ?? throw new InvoiceNotFoundException();
+        var invoice = await invoices.GetForEditAsync(key, ct) ?? throw new InvoiceNotFoundException();
         return invoice.IsConfirmed ? throw new InvoiceAlreadyConfirmedException() : invoice;
     }
 

@@ -1,7 +1,7 @@
 namespace SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 
 public record UpdateInvoiceLineDto(
-    int DocumentId,
+    InvoiceKey Invoice,
     int LineId,
     decimal Quantity,
     string UnitCode,

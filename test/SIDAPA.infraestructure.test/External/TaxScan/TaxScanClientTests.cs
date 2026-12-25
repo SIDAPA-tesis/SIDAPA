@@ -1,11 +1,13 @@
 using System.Net;
 using System.Text;
+using SIDAPA.application.DTOs.TaxScan;
+using SIDAPA.domain.Exceptions.CustomDeclaration;
 using SIDAPA.infraestructure.ApiClients;
 
 namespace SIDAPA.infraestructure.test.External.TaxScan;
 
 /// <summary>
-/// Contrato con sidapa-reader (POST /invoices/read, multipart, JSON snake_case) probado con un
+/// Contrato con sidapa-reader (POST /invoices/read y /layouts/read, multipart, JSON snake_case) probado con un
 /// <see cref="HttpMessageHandler"/> falso: sin red ni lector real. Reemplaza a DevTaxScanController.
 /// </summary>
 public class TaxScanClientTests
@@ -26,6 +28,29 @@ public class TaxScanClientTests
           ],
           "warnings": ["no se encontró el incoterm en la línea 2"],
           "field_confidence": { "incoterm": 70, "supplier.tax_id": 99.5 }
+        }
+        """;
+
+    private const string LayoutJson = """
+        {
+          "invoices": [
+            { "row": 2, "invoice_number": "F-1", "invoice_date": "2026-02-10", "supplier_name": "ACME", "total": 100.5,
+              "freight": 10, "insurance": null, "packaging": null, "other_incrementables": 2.5, "incoterm": null,
+              "valuation_method": "1", "currency": "MXP", "billing_country": "FRA",
+              "lines": [
+                { "line_number": 10, "part_number": "P-1", "fraccion": "3304999900", "description": "Cream",
+                  "description_es": "Crema", "origin_country": "FRA", "applies_trade_agreement": true, "unit": "6",
+                  "quantity": 1, "unit_price": 100.5, "weight_kg": null, "amount": 100.5,
+                  "identificadores": [{ "clave": "TL", "complement1": "EMU", "complement2": null, "complement3": null }],
+                  "permits": [{ "clave": "C1", "signature": "ABC", "permit_number": "123", "value_usd": 5.5, "quantity": 2 }],
+                  "series": [{ "brand": "HP", "model": "X", "submodel": null, "serial_number": "SN-1" }] }
+              ],
+              "blank_fields": ["incoterm"], "warnings": ["aviso"] }
+          ],
+          "skipped_rows": [
+            { "sheet": "Datos", "row": 7, "invoice_number": "F-1", "line_number": null, "reason": "Falta el número de renglón (LN)." }
+          ],
+          "warnings": []
         }
         """;
 
@@ -134,6 +159,81 @@ public class TaxScanClientTests
         var ex = await Should.ThrowAsync<InvalidOperationException>(() => client.ReadInvoiceAsync(File(), "factura.pdf", _ct));
 
         ex.Message.ShouldContain("empty response");
+    }
+
+    [Fact]
+    public async Task ReadLayoutAsync_MapeaFacturasRenglonesYFilasNoCargadas()
+    {
+        var (client, handler) = Create(body: LayoutJson);
+
+        var result = await client.ReadLayoutAsync(File(), "layout.xls", _ct);
+
+        handler.Request.ShouldNotBeNull().RequestUri!.AbsoluteUri.ShouldBe("http://reader.test/layouts/read");
+        var invoice = result.Invoices.ShouldHaveSingleItem();
+        (invoice.Row, invoice.InvoiceNumber, invoice.InvoiceDate).ShouldBe((2, "F-1", new DateOnly(2026, 2, 10)));
+        (invoice.Freight, invoice.OtherIncrementables, invoice.ValuationMethod, invoice.BillingCountry).ShouldBe((10m, 2.5m, "1", "FRA"));
+        invoice.BlankFields.ShouldBe([LayoutField.Incoterm]);
+        var line = invoice.Lines.ShouldHaveSingleItem();
+        (line.LineNumber, line.Fraccion, line.DescriptionEs, line.AppliesTradeAgreement).ShouldBe((10, "3304999900", "Crema", true));
+        line.Identificadores.ShouldBe([new LayoutIdentificadorDto("TL", "EMU", null, null)]);
+        line.Permits.ShouldBe([new LayoutPermitDto("C1", "ABC", "123", 5.5m, 2m)]);
+        line.Series.ShouldBe([new LayoutSeriesDto("HP", "X", null, "SN-1")]);
+        result.SkippedRows.ShouldBe([new LayoutSkippedRowDto("Datos", 7, "F-1", null, "Falta el número de renglón (LN).")]);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.UnsupportedMediaType)]
+    [InlineData(HttpStatusCode.UnprocessableEntity)]
+    public async Task ReadLayoutAsync_ArchivoQueNoSePuedeLeer_LanzaConElMotivoDelLector(HttpStatusCode status)
+    {
+        var (client, _) = Create(status, """{"detail":"El archivo no trae la hoja Datos."}""");
+
+        (await Should.ThrowAsync<InvoiceLayoutUnreadableException>(() => client.ReadLayoutAsync(File(), "layout.xlsx", _ct)))
+            .Message.ShouldBe("El archivo no trae la hoja Datos.");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.NotFound)]   // un lector anterior a SCRUM-82 no tiene /layouts/read
+    public async Task ReadLayoutAsync_FallaDelLector_LanzaQueNoEstaDisponible(HttpStatusCode status)
+    {
+        var (client, _) = Create(status, "Internal Server Error");
+
+        await Should.ThrowAsync<InvoiceReaderUnavailableException>(() => client.ReadLayoutAsync(File(), "layout.xlsx", _ct));
+    }
+
+    [Fact]
+    public async Task ReadLayoutAsync_LectorApagado_LanzaQueNoEstaDisponible()
+    {
+        var client = Failing(new HttpRequestException("Connection refused"));
+
+        await Should.ThrowAsync<InvoiceReaderUnavailableException>(() => client.ReadLayoutAsync(File(), "layout.xlsx", _ct));
+    }
+
+    [Fact]
+    public async Task ReadLayoutAsync_SeAgotaElTiempo_LanzaQueNoEstaDisponible()
+    {
+        var client = Failing(new TaskCanceledException());
+
+        await Should.ThrowAsync<InvoiceReaderUnavailableException>(() => client.ReadLayoutAsync(File(), "layout.xlsx", _ct));
+    }
+
+    [Fact]
+    public async Task ReadLayoutAsync_ElUsuarioCancela_NoCulpaAlLector()
+    {
+        var client = Failing(new TaskCanceledException());
+
+        await Should.ThrowAsync<OperationCanceledException>(() =>
+            client.ReadLayoutAsync(File(), "layout.xlsx", new CancellationToken(canceled: true)));
+    }
+
+    private static TaxScanClient Failing(Exception error) =>
+        new(new HttpClient(new FailingHandler(error)) { BaseAddress = new Uri("http://reader.test/") });
+
+    private sealed class FailingHandler(Exception error) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromException<HttpResponseMessage>(error);
     }
 
     private sealed class StubHandler(HttpStatusCode status, string body) : HttpMessageHandler

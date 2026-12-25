@@ -11,6 +11,7 @@ public class InvoiceReadWarningRuleTests
     [InlineData("fecha_factura", "No se encontró la fecha de la factura.")]
     [InlineData("clave_moneda", "No se guardó la moneda «MXN»: no está vigente en el catálogo de monedas (Apéndice 5).")]
     [InlineData("numero_factura", "Se recortó el número de factura a 40 caracteres.")]
+    [InlineData("incoterm", "El layout no trae el incoterm: se tomó DAP, su valor por omisión.")]
     public void WithoutResolved_DatoCompletado_QuitaSuAviso(string field, string warning) =>
         InvoiceReadWarningRule.WithoutResolved([warning], [new FieldChange(field, null, "nuevo")]).ShouldBeEmpty();
 

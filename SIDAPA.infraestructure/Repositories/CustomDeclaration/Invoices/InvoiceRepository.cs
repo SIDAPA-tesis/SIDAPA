@@ -49,11 +49,15 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             .Select(d => new InvoiceDocumentDto(d.Id, d.FileName, d.ReferenciaId, d.Referencia.ReferenciaNumber))
             .FirstOrDefaultAsync(ct);
 
-    public Task<InvoiceEntity?> GetByDocumentIdAsync(int documentId, CancellationToken ct = default) =>
-        InvoicesWithDetail()
+    public Task<InvoiceEntity?> GetByDocumentIdAsync(InvoiceKey invoice, CancellationToken ct = default) =>
+        FindAsync(InvoicesWithDetail(), invoice, ct);
+
+    public async Task<IReadOnlyList<DocumentInvoiceDto>> GetDocumentInvoicesAsync(int documentId, CancellationToken ct = default) =>
+        await context.Invoices
             .Where(i => i.DocumentId == documentId)
-            .OrderByDescending(i => i.Id)
-            .FirstOrDefaultAsync(ct);
+            .OrderBy(i => i.Id)
+            .Select(i => new DocumentInvoiceDto(i.Id, i.InvoiceNumber, i.IsConfirmed))
+            .ToListAsync(ct);
 
     public async Task<IReadOnlyDictionary<string, InvoiceEntity>> GetLatestByFileNamesAsync(
         IReadOnlyCollection<string> fileNames, CancellationToken ct = default)
@@ -69,12 +73,8 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             .ToDictionaryAsync(i => i.Document!.FileName, ct);
     }
 
-    public Task<InvoiceEntity?> GetForEditAsync(int documentId, CancellationToken ct = default) =>
-        context.Invoices
-            .Include(i => i.Lines)
-            .Where(i => i.DocumentId == documentId)
-            .OrderByDescending(i => i.Id)
-            .FirstOrDefaultAsync(ct);
+    public Task<InvoiceEntity?> GetForEditAsync(InvoiceKey invoice, CancellationToken ct = default) =>
+        FindAsync(context.Invoices.Include(i => i.Lines), invoice, ct);
 
     public Task SaveChangesAsync(CancellationToken ct = default) => context.SaveChangesAsync(ct);
 
@@ -97,7 +97,9 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             .Select(d => new
             {
                 IsRead = context.Invoices.Any(i => i.DocumentId == d.Id),
-                IsConfirmed = context.Invoices.Any(i => i.DocumentId == d.Id && i.IsConfirmed)
+                // Todas: el layout de Excel trae varias facturas en un documento.
+                IsConfirmed = context.Invoices.Any(i => i.DocumentId == d.Id)
+                              && !context.Invoices.Any(i => i.DocumentId == d.Id && !i.IsConfirmed)
             })
             .ToListAsync(ct);
         return new InvoiceProgress(documents.Count, documents.Count(d => d.IsRead), documents.Count(d => d.IsConfirmed));
@@ -122,6 +124,12 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             d.DocumentTypeId == (short)DocumentTypeEnum.FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR
             && d.Status != nameof(DocumentStatusEnum.ERROR)
             && d.Status != nameof(DocumentStatusEnum.FALTANTE));
+
+    private static Task<InvoiceEntity?> FindAsync(IQueryable<InvoiceEntity> source, InvoiceKey invoice, CancellationToken ct) =>
+        source
+            .Where(i => i.DocumentId == invoice.DocumentId && (invoice.InvoiceId == null || i.Id == invoice.InvoiceId))
+            .OrderBy(i => i.Id)
+            .FirstOrDefaultAsync(ct);
 
     private IQueryable<InvoiceEntity> InvoicesWithDetail() =>
         context.Invoices.AsNoTracking().Include(i => i.Lines).Include(i => i.Supplier);

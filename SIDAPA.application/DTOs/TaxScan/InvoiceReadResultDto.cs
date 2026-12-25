@@ -4,7 +4,7 @@ namespace SIDAPA.application.DTOs.TaxScan;
 /// Respuesta del lector (sidapa-reader) al leer una factura. Contrato v1: POST /invoices/read
 /// </summary>
 public record InvoiceReadResultDto(
-    string ReadSource,              // "XML", "OCR" o "Layout"
+    string ReadSource,              // "XML", "OCR" o "Layout" (PDF con texto)
     string? InvoiceNumber,
     DateOnly? InvoiceDate,
     string? Currency,               // clave ISO, debe existir en cat_moneda

@@ -26,9 +26,9 @@ public class FacturasController(
     private int? UserId => int.TryParse(User.FindFirst("sub")?.Value, out var id) ? id : null;
 
     [HttpGet]
-    public async Task<IActionResult> Documento(int id, int? renglon, bool generales, CancellationToken ct)
+    public async Task<IActionResult> Documento(int id, int? facturaId, int? renglon, bool generales, CancellationToken ct)
     {
-        var model = new FacturaLeidaViewModel { Id = id, Renglon = renglon, Generales = generales };
+        var model = new FacturaLeidaViewModel { Id = id, FacturaId = facturaId, Renglon = renglon, Generales = generales };
         if (!await CompletarAsync(model, ct))
             return NotFound();
 
@@ -55,10 +55,10 @@ public class FacturasController(
         if (!ModelState.IsValid)
             return View(nameof(Documento), model);
 
-        var cambios = await edicion.UpdateHeaderAsync(formulario.ToDto(model.Id), userId, ct);
+        var cambios = await edicion.UpdateHeaderAsync(formulario.ToDto(model.Clave), userId, ct);
 
         MensajeGenerales = FacturaLeidaViewModel.MensajeGuardados(cambios);
-        return RedirectToAction(nameof(Documento), null, new { id = model.Id }, DatosGenerales);
+        return RedirectToAction(nameof(Documento), null, new { id = model.Id, facturaId = model.FacturaId }, DatosGenerales);
     }
 
     [HttpPost]
@@ -78,10 +78,10 @@ public class FacturasController(
         if (!ModelState.IsValid)
             return View(nameof(Documento), model);
 
-        var resultado = await edicion.UpdateLineAsync(formulario.ToDto(model.Id, renglonId), userId, ct);
+        var resultado = await edicion.UpdateLineAsync(formulario.ToDto(model.Clave, renglonId), userId, ct);
 
         Mensaje = FacturaLeidaViewModel.MensajeRenglon(resultado);
-        return RedirectToAction(nameof(Documento), null, new { id = model.Id }, Renglones);
+        return RedirectToAction(nameof(Documento), null, new { id = model.Id, facturaId = model.FacturaId }, Renglones);
     }
 
     [HttpPost]
@@ -96,8 +96,8 @@ public class FacturasController(
             return NotFound();
 
         model.SenalarFaltantes = true;
-        Mensaje = FacturaLeidaViewModel.MensajeConfirmada(await edicion.ConfirmAsync(model.Id, userId, ct));
-        return RedirectToAction(nameof(Documento), null, new { id = model.Id }, Renglones);
+        Mensaje = FacturaLeidaViewModel.MensajeConfirmada(await edicion.ConfirmAsync(model.Clave, userId, ct));
+        return RedirectToAction(nameof(Documento), null, new { id = model.Id, facturaId = model.FacturaId }, Renglones);
     }
 
     [HttpGet]
@@ -106,7 +106,7 @@ public class FacturasController(
 
     private async Task<bool> CompletarAsync(FacturaLeidaViewModel model, CancellationToken ct)
     {
-        var factura = await facturas.GetByDocumentAsync(model.Id, ct);
+        var factura = await facturas.GetByDocumentAsync(model.Clave, ct);
         if (factura is null)
             return false;
 

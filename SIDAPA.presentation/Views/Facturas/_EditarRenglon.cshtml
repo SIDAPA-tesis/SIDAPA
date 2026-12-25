@@ -3,7 +3,7 @@
 @* Dentro de la tabla y no en un modal: el diálogo taparía la factura original, que es contra lo que se corrige. *@
 <tr class="table-active">
     <td colspan="8">
-        <form method="post" class="px-2" asp-action="EditarRenglon" asp-route-id="@Model.DocumentoId" asp-route-renglon="@Model.Linea.Id"
+        <form method="post" class="px-2" asp-action="EditarRenglon" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId" asp-route-renglon="@Model.Linea.Id"
               asp-fragment="renglon-@Model.Linea.Id" aria-label="Editar el renglón @Model.Linea.Number" novalidate>
             @* asp-validation-summary buscaría los errores con el prefijo "Edicion"; DomainExceptionFilter los deja sin prefijo. *@
             @if (ViewData.ModelState[string.Empty] is { Errors: [var error, ..] })
@@ -58,7 +58,7 @@
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                 <button type="submit" class="btn btn-primary">Guardar renglón</button>
-                <a class="btn btn-outline-secondary" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+                <a class="btn btn-outline-secondary" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId"
                    asp-fragment="renglon-@Model.Linea.Id">Cancelar</a>
                 <span class="small text-body-secondary">* Obligatorio. El importe se recalcula al guardar.</span>
             </div>

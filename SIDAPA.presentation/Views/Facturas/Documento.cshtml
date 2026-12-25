@@ -35,6 +35,19 @@
 </h1>
 <p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
 
+@if (Model.FacturasDelDocumento.Count > 0)
+{
+    <nav class="mb-4" aria-label="Facturas de este archivo">
+        <p class="mb-2">Este archivo trae @Model.FacturasDelDocumento.Count facturas. Cada una se revisa y se confirma por separado.</p>
+        <ul class="nav nav-pills gap-1">
+            @foreach (var otra in Model.FacturasDelDocumento)
+            {
+                <partial name="_LigaFactura" model="LigaFacturaViewModel.De(otra, Model.Documento.DocumentId, Model.EsActual(otra))" />
+            }
+        </ul>
+    </nav>
+}
+
 @* Con un formulario abierto, él mismo pinta estos avisos junto a los campos. *@
 @if (Model.Faltantes.Count > 0)
 {
@@ -119,8 +132,8 @@ else if (!Model.FormularioAbierto && !ViewData.ModelState.IsValid)
                     </dl>
                     @if (Model.PuedeEditar)
                     {
-                        <a class="btn btn-sm btn-outline-secondary mt-2" asp-action="Documento" asp-route-id="@Model.Documento.DocumentId"
-                           asp-route-generales="true" asp-fragment="datos-generales" aria-label="Editar los datos generales">Editar</a>
+                        <a class="btn btn-sm btn-outline-secondary mt-2" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId"
+                           asp-route-facturaId="@Model.Clave.InvoiceId" asp-route-generales="true" asp-fragment="datos-generales" aria-label="Editar los datos generales">Editar</a>
                     }
                 }
             </section>
@@ -190,7 +203,7 @@ else if (!Model.FormularioAbierto && !ViewData.ModelState.IsValid)
 
         @if (Model.PuedeEditar && !Model.FormularioAbierto)
         {
-            <form method="post" asp-action="Confirmar" asp-route-id="@Model.Documento.DocumentId" class="d-flex flex-wrap align-items-center gap-3">
+            <form method="post" asp-action="Confirmar" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId" class="d-flex flex-wrap align-items-center gap-3">
                 <button type="submit" class="btn btn-primary">Confirmar factura</button>
                 <span class="small text-body-secondary">Después de confirmarla ya no se puede corregir.</span>
             </form>

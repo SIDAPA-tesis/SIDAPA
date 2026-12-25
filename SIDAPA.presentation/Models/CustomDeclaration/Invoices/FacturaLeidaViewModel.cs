@@ -18,6 +18,11 @@ public class FacturaLeidaViewModel
     /// <summary>Id del documento, no de la factura: el expediente no conoce las facturas.</summary>
     public int Id { get; set; }
 
+    /// <summary>Cuál de las facturas del documento; vacío si es la única o la primera.</summary>
+    public int? FacturaId { get; set; }
+
+    public InvoiceKey Clave => new(Id, FacturaId);
+
     /// <summary>Renglón con el formulario abierto.</summary>
     public int? Renglon { get; set; }
 
@@ -29,6 +34,7 @@ public class FacturaLeidaViewModel
 
     [BindNever, ValidateNever] public InvoiceDocumentDto Documento { get; private set; } = null!;
     [BindNever, ValidateNever] public InvoiceDetailDto? Factura { get; private set; }
+    [BindNever, ValidateNever] public IReadOnlyList<DocumentInvoiceDto> FacturasDelDocumento { get; private set; } = [];
     [BindNever, ValidateNever] public bool PuedeEditar { get; private set; }
     [BindNever, ValidateNever] public bool RenglonAbierto { get; private set; }
     [BindNever, ValidateNever] public bool GeneralesAbierto { get; private set; }
@@ -44,6 +50,7 @@ public class FacturaLeidaViewModel
     {
         Documento = dto.Document;
         Factura = dto.Invoice;
+        FacturasDelDocumento = dto.DocumentInvoices ?? [];
         PuedeEditar = puedeCapturar && Factura is { IsConfirmed: false };
         if (!PuedeEditar)
             return this;
@@ -54,12 +61,12 @@ public class FacturaLeidaViewModel
         if (RenglonAbierto)
         {
             Edicion ??= EditarRenglonViewModel.Desde(linea!);
-            Edicion.Completar(Documento.DocumentId, linea!, opcionesRenglon!);
+            Edicion.Completar(Clave, linea!, opcionesRenglon!);
         }
         else if (GeneralesAbierto)
         {
             EdicionGenerales ??= EditarGeneralesViewModel.Desde(Factura);
-            EdicionGenerales.Completar(Documento.DocumentId, Factura, opcionesGenerales!);
+            EdicionGenerales.Completar(Clave, Factura, opcionesGenerales!);
         }
 
         return this;
@@ -71,16 +78,19 @@ public class FacturaLeidaViewModel
     [ValidateNever]
     public IReadOnlyList<FaltantesSeccionViewModel> Faltantes => Senalados
         .GroupBy(falta => falta.LineNumber)
-        .Select(grupo => FaltantesSeccionViewModel.De(grupo.Key, grupo, Documento.DocumentId,
+        .Select(grupo => FaltantesSeccionViewModel.De(grupo.Key, grupo, Clave,
             Factura!.Lines.FirstOrDefault(linea => linea.Number == grupo.Key)?.Id))
         .ToList();
 
     public string? SenalGeneral(string columna) =>
         Senalados.Contains(new MissingInvoiceField(null, columna)) ? "bg-danger-subtle text-danger-emphasis rounded" : null;
 
-    public RenglonFacturaViewModel Fila(InvoiceDetailLineDto linea) => new(linea, Documento.DocumentId, PuedeEditar,
+    public RenglonFacturaViewModel Fila(InvoiceDetailLineDto linea) => new(linea, Clave, PuedeEditar,
         RenglonAbierto && linea.Id == Renglon,
         Senalados.Where(falta => falta.LineNumber == linea.Number).Select(falta => falta.Field).ToHashSet());
+
+    /// <summary>La que se está viendo: la pedida en la URL o, sin ella, la primera.</summary>
+    public bool EsActual(DocumentInvoiceDto factura) => factura.InvoiceId == (FacturaId ?? FacturasDelDocumento[0].InvoiceId);
 
     public bool Coincide => Factura?.Difference == 0m;
 

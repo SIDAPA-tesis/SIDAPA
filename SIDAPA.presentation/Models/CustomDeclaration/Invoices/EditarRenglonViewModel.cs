@@ -31,7 +31,7 @@ public class EditarRenglonViewModel : EdicionLecturaViewModel
     [Display(Name = "Peso (kg)")]
     public decimal? Peso { get; set; }
 
-    [BindNever, ValidateNever] public int DocumentoId { get; private set; }
+    [BindNever, ValidateNever] public InvoiceKey Clave { get; private set; }
     [BindNever, ValidateNever] public InvoiceDetailLineDto Linea { get; private set; } = null!;
     [BindNever, ValidateNever] public IEnumerable<SelectListItem> Unidades { get; private set; } = [];
     [BindNever, ValidateNever] public IEnumerable<SelectListItem> Paises { get; private set; } = [];
@@ -46,9 +46,9 @@ public class EditarRenglonViewModel : EdicionLecturaViewModel
         Peso = linea.WeightKg
     };
 
-    public void Completar(int documentoId, InvoiceDetailLineDto linea, InvoiceLineOptionsDto opciones)
+    public void Completar(InvoiceKey clave, InvoiceDetailLineDto linea, InvoiceLineOptionsDto opciones)
     {
-        DocumentoId = documentoId;
+        Clave = clave;
         Linea = linea;
         Bajas = linea.LowConfidence;
         Unidades = Lista(opciones.Units);
@@ -56,8 +56,8 @@ public class EditarRenglonViewModel : EdicionLecturaViewModel
     }
 
     // Llamar solo con el modelo ya validado: los obligatorios no vienen vacíos.
-    public UpdateInvoiceLineDto ToDto(int documentoId, int renglonId) =>
-        new(documentoId, renglonId, Cantidad!.Value, Unidad!, PrecioUnitario!.Value, Descripcion, PaisOrigen, Peso);
+    public UpdateInvoiceLineDto ToDto(InvoiceKey clave, int renglonId) =>
+        new(clave, renglonId, Cantidad!.Value, Unidad!, PrecioUnitario!.Value, Descripcion, PaisOrigen, Peso);
 
     public static int MaxDescripcion => InvoiceReadingRule.MaxDescriptionLength;
 
