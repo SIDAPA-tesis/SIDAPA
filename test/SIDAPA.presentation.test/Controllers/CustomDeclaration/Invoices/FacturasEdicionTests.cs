@@ -29,6 +29,9 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
     private const string GeneralesUrl = "/Facturas/Documento/31?generales=true";
     private const string EditarGeneralesUrl = "/Facturas/EditarGenerales/31";
 
+    private const string SegundaFacturaUrl = "/Facturas/Documento/31?facturaId=91";
+    private static readonly InvoiceKey SegundaFactura = new(DocumentId, 91);
+
     private readonly SidapaWebFactory _factory;
     private readonly WebApplicationFactory<Program> _app;
     private readonly IInvoiceQueryService _facturas = Substitute.For<IInvoiceQueryService>();
@@ -301,6 +304,65 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
         response.Headers.Location.ShouldNotBeNull().ToString().ShouldBe(DocumentoUrl + "#renglones");
         await _edicion.Received(1).ConfirmAsync(DocumentId, UserId, Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Documento_LayoutConVariasFacturas_LasListaYLosFormulariosApuntanALaElegida()
+    {
+        GivenSecondInvoiceOfLayout();
+
+        var html = await HtmlAsync(SegundaFacturaUrl + "&renglon=5&generales=true");
+
+        html.ShouldContain("Este archivo trae 2 facturas.");
+        Regex.IsMatch(html, "href=\"/Facturas/Documento/31\\?facturaId=91\"[^>]*aria-current=\"page\"|aria-current=\"page\"[^>]*href=\"/Facturas/Documento/31\\?facturaId=91\"")
+            .ShouldBeTrue();
+        html.ShouldContain("href=\"/Facturas/Documento/31?facturaId=90\"");
+        // Sin facturaId, corregir o confirmar caería en la primera factura del archivo.
+        Regex.Matches(html, "action=\"(/Facturas/[^\"]+)\"").Select(match => match.Groups[1].Value)
+            .ShouldAllBe(action => action.Contains("facturaId=91"));
+    }
+
+    [Fact]
+    public async Task Documento_UnaSolaFactura_NoMuestraLaLista() =>
+        (await HtmlAsync(DocumentoUrl)).ShouldNotContain("Este archivo trae");
+
+    [Fact]
+    public async Task Documento_FacturaQueNoEsDeEseDocumento_Regresa404()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/Facturas/Documento/31?facturaId=999");
+        request.Headers.Add("Cookie", Session(RolesEnum.CAPTURADOR));
+
+        (await Client().SendAsync(request, _ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task EditarRenglon_SegundaFacturaDelLayout_CorrigeEsaYRegresaAElla()
+    {
+        GivenSecondInvoiceOfLayout();
+        _edicion.UpdateLineAsync(Arg.Any<UpdateInvoiceLineDto>(), UserId, Arg.Any<CancellationToken>())
+            .Returns(new UpdatedInvoiceLineDto(1, 1, 1255m, 1255m));
+
+        var response = await PostAsync(SegundaFacturaUrl + "&renglon=5", EditarUrl + "&facturaId=91", Campos());
+
+        response.Headers.Location.ShouldNotBeNull().ToString().ShouldBe(SegundaFacturaUrl + "#renglones");
+        await _edicion.Received(1).UpdateLineAsync(
+            Arg.Is<UpdateInvoiceLineDto>(edit => edit.Invoice == SegundaFactura), UserId, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Confirmar_SegundaFacturaDelLayout_ConfirmaSoloEsa()
+    {
+        GivenSecondInvoiceOfLayout();
+
+        var response = await PostAsync(SegundaFacturaUrl, ConfirmarUrl + "?facturaId=91", []);
+
+        response.Headers.Location.ShouldNotBeNull().ToString().ShouldBe(SegundaFacturaUrl + "#renglones");
+        await _edicion.Received(1).ConfirmAsync(SegundaFactura, UserId, Arg.Any<CancellationToken>());
+    }
+
+    private void GivenSecondInvoiceOfLayout() =>
+        _facturas.GetByDocumentAsync(SegundaFactura, Arg.Any<CancellationToken>()).Returns(new ReadInvoiceDto(
+            new InvoiceDocumentDto(DocumentId, "layout.xls", 7, "R-000007"), Invoice() with { InvoiceNumber = "F-2" },
+            [new DocumentInvoiceDto(90, "F-1", true), new DocumentInvoiceDto(91, "F-2", false)]));
 
     private static Dictionary<string, string> Campos(string cantidad = "10", string precio = "125.5", string unidad = "6") => new()
     {

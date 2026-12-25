@@ -2758,6 +2758,12 @@ namespace SIDAPA.infraestructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BillingCountryCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("clave_pais_facturacion")
+                        .IsFixedLength();
+
                     b.Property<string>("CurrencyCode")
                         .HasMaxLength(3)
                         .HasColumnType("character(3)")
@@ -2780,11 +2786,21 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnName("confianza_campos")
                         .HasDefaultValueSql("'{}'::jsonb");
 
+                    b.Property<decimal?>("Freight")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("fletes");
+
                     b.Property<string>("IncotermCode")
                         .HasMaxLength(3)
                         .HasColumnType("character(3)")
                         .HasColumnName("incoterm")
                         .IsFixedLength();
+
+                    b.Property<decimal?>("Insurance")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("seguros");
 
                     b.Property<DateOnly?>("InvoiceDate")
                         .HasColumnType("date")
@@ -2798,6 +2814,16 @@ namespace SIDAPA.infraestructure.Migrations
                     b.Property<bool>("IsConfirmed")
                         .HasColumnType("boolean")
                         .HasColumnName("confirmada");
+
+                    b.Property<decimal?>("OtherIncrementables")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("otros_incrementables");
+
+                    b.Property<decimal?>("Packaging")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("embalajes");
 
                     b.Property<string>("ReadSource")
                         .IsRequired()
@@ -2820,6 +2846,11 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id_proveedor");
 
+                    b.Property<string>("ValuationMethodCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("clave_metodo_valoracion");
+
                     b.Property<decimal?>("ValueInCurrency")
                         .HasPrecision(16, 2)
                         .HasColumnType("numeric(16,2)")
@@ -2832,6 +2863,8 @@ namespace SIDAPA.infraestructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_ope_factura");
+
+                    b.HasIndex("BillingCountryCode");
 
                     b.HasIndex("CurrencyCode");
 
@@ -2860,6 +2893,10 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnType("numeric(16,2)")
                         .HasColumnName("importe");
 
+                    b.Property<bool?>("AppliesTradeAgreement")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_tlc");
+
                     b.Property<decimal?>("Confidence")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)")
@@ -2870,6 +2907,11 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("descripcion");
 
+                    b.Property<string>("DescriptionEs")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("descripcion_espanol");
+
                     b.Property<string>("FieldConfidence")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -2877,9 +2919,25 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnName("confianza_campos")
                         .HasDefaultValueSql("'{}'::jsonb");
 
+                    b.Property<string>("Fraccion")
+                        .HasMaxLength(8)
+                        .HasColumnType("character(8)")
+                        .HasColumnName("fraccion")
+                        .IsFixedLength();
+
                     b.Property<int>("InvoiceId")
                         .HasColumnType("integer")
                         .HasColumnName("id_factura");
+
+                    b.Property<int?>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("numero_renglon");
+
+                    b.Property<string>("Nico")
+                        .HasMaxLength(2)
+                        .HasColumnType("character(2)")
+                        .HasColumnName("nico")
+                        .IsFixedLength();
 
                     b.Property<string>("OriginCountryCode")
                         .HasMaxLength(3)
@@ -2928,6 +2986,136 @@ namespace SIDAPA.infraestructure.Migrations
                     b.HasIndex("UnitCode");
 
                     b.ToTable("ope_renglon_factura", "sidapa");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineIdentificadorEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_identificador_renglon");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("clave");
+
+                    b.Property<string>("Complement1")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("complemento1");
+
+                    b.Property<string>("Complement2")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("complemento2");
+
+                    b.Property<string>("Complement3")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("complemento3");
+
+                    b.Property<int>("InvoiceLineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_renglon");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ope_identificador_renglon");
+
+                    b.HasIndex("InvoiceLineId");
+
+                    b.ToTable("ope_identificador_renglon", "sidapa");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLinePermitEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_permiso_renglon");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("clave");
+
+                    b.Property<string>("DischargeSignature")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("firma_descargo");
+
+                    b.Property<int>("InvoiceLineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_renglon");
+
+                    b.Property<string>("PermitNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("numero_permiso");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<decimal?>("ValueInUsd")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("valor_dolares");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ope_permiso_renglon");
+
+                    b.HasIndex("InvoiceLineId");
+
+                    b.ToTable("ope_permiso_renglon", "sidapa");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineSeriesEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_serie_renglon");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("marca");
+
+                    b.Property<int>("InvoiceLineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_renglon");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("modelo");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("numero_serie");
+
+                    b.Property<string>("Submodel")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("submodelo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ope_serie_renglon");
+
+                    b.HasIndex("InvoiceLineId");
+
+                    b.ToTable("ope_serie_renglon", "sidapa");
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.PartidaEntity", b =>
@@ -3564,6 +3752,53 @@ namespace SIDAPA.infraestructure.Migrations
                     b.ToTable("ope_producto", "sidapa");
                 });
 
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.SkippedLayoutRowEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_fila_no_cargada");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_documento");
+
+                    b.Property<string>("InvoiceNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("numero_factura");
+
+                    b.Property<string>("LineNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("numero_renglon");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("fila");
+
+                    b.Property<string>("Sheet")
+                        .IsRequired()
+                        .HasMaxLength(31)
+                        .HasColumnType("character varying(31)")
+                        .HasColumnName("hoja");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ope_fila_no_cargada");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("ope_fila_no_cargada", "sidapa");
+                });
+
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.ValidationFileEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -4060,6 +4295,12 @@ namespace SIDAPA.infraestructure.Migrations
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceEntity", b =>
                 {
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.CountryEntity", "BillingCountry")
+                        .WithMany()
+                        .HasForeignKey("BillingCountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ope_factura_clave_pais_facturacion");
+
                     b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Catalogs.CurrencyEntity", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyCode")
@@ -4090,6 +4331,8 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_ope_factura_id_proveedor");
+
+                    b.Navigation("BillingCountry");
 
                     b.Navigation("Currency");
 
@@ -4136,6 +4379,42 @@ namespace SIDAPA.infraestructure.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineIdentificadorEntity", b =>
+                {
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineEntity", "InvoiceLine")
+                        .WithMany("Identificadores")
+                        .HasForeignKey("InvoiceLineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_identificador_renglon_id_renglon");
+
+                    b.Navigation("InvoiceLine");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLinePermitEntity", b =>
+                {
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineEntity", "InvoiceLine")
+                        .WithMany("Permits")
+                        .HasForeignKey("InvoiceLineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_permiso_renglon_id_renglon");
+
+                    b.Navigation("InvoiceLine");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineSeriesEntity", b =>
+                {
+                    b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineEntity", "InvoiceLine")
+                        .WithMany("Series")
+                        .HasForeignKey("InvoiceLineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_serie_renglon_id_renglon");
+
+                    b.Navigation("InvoiceLine");
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.PartidaEntity", b =>
@@ -4503,6 +4782,18 @@ namespace SIDAPA.infraestructure.Migrations
                     b.Navigation("Glosador");
                 });
 
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.SkippedLayoutRowEntity", b =>
+                {
+                    b.HasOne("SIDAPA.domain.Entities.Core.Operative.DocumentEntity", "Document")
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ope_fila_no_cargada_id_documento");
+
+                    b.Navigation("Document");
+                });
+
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.ValidationFileEntity", b =>
                 {
                     b.HasOne("SIDAPA.domain.Entities.CustomDeclaration.Operative.PedimentoEntity", "Pedimento")
@@ -4569,6 +4860,15 @@ namespace SIDAPA.infraestructure.Migrations
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceEntity", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.InvoiceLineEntity", b =>
+                {
+                    b.Navigation("Identificadores");
+
+                    b.Navigation("Permits");
+
+                    b.Navigation("Series");
                 });
 
             modelBuilder.Entity("SIDAPA.domain.Entities.CustomDeclaration.Operative.PartidaEntity", b =>

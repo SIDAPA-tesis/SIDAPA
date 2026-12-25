@@ -63,6 +63,10 @@ public class SidapaDbContext(DbContextOptions<SidapaDbContext> options) : DbCont
     public DbSet<InvoiceEntity> Invoices => Set<InvoiceEntity>();
     public DbSet<InvoiceLineEntity> InvoiceLines => Set<InvoiceLineEntity>();
     public DbSet<InvoiceChangeEntity> InvoiceChanges => Set<InvoiceChangeEntity>();
+    public DbSet<InvoiceLineIdentificadorEntity> InvoiceLineIdentificadores => Set<InvoiceLineIdentificadorEntity>();
+    public DbSet<InvoiceLinePermitEntity> InvoiceLinePermits => Set<InvoiceLinePermitEntity>();
+    public DbSet<InvoiceLineSeriesEntity> InvoiceLineSeries => Set<InvoiceLineSeriesEntity>();
+    public DbSet<SkippedLayoutRowEntity> SkippedLayoutRows => Set<SkippedLayoutRowEntity>();
     public DbSet<ProductEntity> Products => Set<ProductEntity>();
     public DbSet<PedimentoEntity> Pedimentos => Set<PedimentoEntity>();
     public DbSet<PedimentoTransportEntity> PedimentoTransports => Set<PedimentoTransportEntity>();

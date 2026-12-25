@@ -1,6 +1,6 @@
 @model EditarGeneralesViewModel
 
-<form method="post" asp-action="EditarGenerales" asp-route-id="@Model.DocumentoId" asp-fragment="datos-generales"
+<form method="post" asp-action="EditarGenerales" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId" asp-fragment="datos-generales"
       aria-labelledby="datos-generales" novalidate>
     @* asp-validation-summary buscaría los errores con el prefijo "EdicionGenerales"; DomainExceptionFilter los deja sin prefijo. *@
     @if (ViewData.ModelState[string.Empty] is { Errors: [var error, ..] })
@@ -48,7 +48,7 @@
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
         <button type="submit" class="btn btn-primary">Guardar datos generales</button>
-        <a class="btn btn-outline-secondary" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+        <a class="btn btn-outline-secondary" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId"
            asp-fragment="datos-generales">Cancelar</a>
         <span class="small text-body-secondary">Los cinco se necesitan para confirmar la factura.</span>
     </div>

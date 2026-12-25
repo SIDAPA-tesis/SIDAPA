@@ -4,12 +4,12 @@
     @Model.Seccion: @Model.Texto.
     @if (Model.RenglonId is { } renglon)
     {
-        <a class="alert-link" asp-action="Documento" asp-route-id="@Model.DocumentoId" asp-route-renglon="@renglon"
+        <a class="alert-link" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId" asp-route-renglon="@renglon"
            asp-fragment="renglon-@renglon">Completar<span class="visually-hidden"> el @Model.Seccion.ToLowerInvariant()</span></a>
     }
     else
     {
-        <a class="alert-link" asp-action="Documento" asp-route-id="@Model.DocumentoId" asp-route-generales="true"
+        <a class="alert-link" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId" asp-route-generales="true"
            asp-fragment="datos-generales">Completar<span class="visually-hidden"> los datos generales</span></a>
     }
 </li>

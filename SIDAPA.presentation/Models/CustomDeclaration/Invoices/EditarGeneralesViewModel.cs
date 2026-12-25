@@ -28,7 +28,7 @@ public class EditarGeneralesViewModel : EdicionLecturaViewModel
     [Display(Name = "Total")]
     public decimal? Total { get; set; }
 
-    [BindNever, ValidateNever] public int DocumentoId { get; private set; }
+    [BindNever, ValidateNever] public InvoiceKey Clave { get; private set; }
     [BindNever, ValidateNever] public IEnumerable<SelectListItem> Monedas { get; private set; } = [];
     [BindNever, ValidateNever] public IEnumerable<SelectListItem> Incoterms { get; private set; } = [];
 
@@ -41,15 +41,15 @@ public class EditarGeneralesViewModel : EdicionLecturaViewModel
         Total = factura.Total
     };
 
-    public void Completar(int documentoId, InvoiceDetailDto factura, InvoiceHeaderOptionsDto opciones)
+    public void Completar(InvoiceKey clave, InvoiceDetailDto factura, InvoiceHeaderOptionsDto opciones)
     {
-        DocumentoId = documentoId;
+        Clave = clave;
         Bajas = factura.LowConfidence;
         Monedas = Lista(opciones.Currencies);
         Incoterms = Lista(opciones.Incoterms);
     }
 
-    public UpdateInvoiceHeaderDto ToDto(int documentoId) => new(documentoId, Numero, Fecha, Moneda, Incoterm, Total);
+    public UpdateInvoiceHeaderDto ToDto(InvoiceKey clave) => new(clave, Numero, Fecha, Moneda, Incoterm, Total);
 
     public static int MaxNumero => InvoiceReadingRule.MaxInvoiceNumberLength;
 

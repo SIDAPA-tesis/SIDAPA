@@ -16,5 +16,5 @@ public interface IInvoiceEditingService
     Task<UpdatedInvoiceLineDto> UpdateLineAsync(UpdateInvoiceLineDto line, int userId, CancellationToken ct = default);
 
     /// <returns>El estatus al que pasó la referencia; <c>null</c> si no cambió (p. ej. faltan facturas por confirmar).</returns>
-    Task<ReferenciaStatusEnum?> ConfirmAsync(int documentId, int userId, CancellationToken ct = default);
+    Task<ReferenciaStatusEnum?> ConfirmAsync(InvoiceKey key, int userId, CancellationToken ct = default);
 }

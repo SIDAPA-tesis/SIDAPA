@@ -50,6 +50,30 @@ public class InvoiceQueryServiceTests
     }
 
     [Fact]
+    public async Task GetByDocumentAsync_DocumentoConVariasFacturas_RegresaLaPedidaYLaListaDeTodas()
+    {
+        const int secondInvoiceId = 91;
+        DocumentInvoiceDto[] all = [new(90, "F-1", true), new(secondInvoiceId, "F-2", false)];
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(new InvoiceKey(DocumentId, secondInvoiceId), Arg.Any<CancellationToken>()).Returns(Invoice());
+        _invoices.GetDocumentInvoicesAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(all);
+
+        var read = (await _service.GetByDocumentAsync(new InvoiceKey(DocumentId, secondInvoiceId), _ct)).ShouldNotBeNull();
+
+        read.Invoice.ShouldNotBeNull();
+        read.DocumentInvoices.ShouldBe(all);
+    }
+
+    [Fact]
+    public async Task GetByDocumentAsync_FacturaPedidaDeOtroDocumento_RegresaNull()
+    {
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(new InvoiceKey(DocumentId, 999), Arg.Any<CancellationToken>()).Returns((InvoiceEntity?)null);
+
+        (await _service.GetByDocumentAsync(new InvoiceKey(DocumentId, 999), _ct)).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task GetByDocumentAsync_SeguridadPorDato_SoloRegresaLaQueQuedaBajoElUmbral()
     {
         var read = Invoice();

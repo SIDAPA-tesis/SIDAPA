@@ -122,7 +122,7 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
 
 ## Document reader (`sidapa-reader`)
 
-- Contract: `POST /invoices/read` (multipart file) → JSON in **snake_case**.
+- Contract: `POST /invoices/read` and `POST /layouts/read` (multipart file) → JSON in **snake_case**.
 - C# side: typed `HttpClient` `TaxScanClient : ITaxScanClient` with `JsonNamingPolicy.SnakeCaseLower`,
   DTOs in `application/DTOs/TaxScan`.
 - Base URL `TaxScan:BaseUrl`: `http://localhost:8000` locally. In Docker it comes from `TAXSCAN_BASE_URL` in `.env`
@@ -142,6 +142,9 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
 - **Read confidence per field (HU-07):** the reader sends `field_confidence` (0–100 per field, keys in
   `InvoiceReadField`) for the invoice and each line; SIDAPA stores it in `confianza_campos` (jsonb) and highlights
   in yellow what is below `InvoiceReadingRule.LowConfidenceThreshold` (85 %). A field without entry is not highlighted.
+- **Excel layout (HU-08):** `InvoiceLayoutService` loads the agency's 5-sheet layout: one document with **many** invoices, so
+  invoices are addressed with `InvoiceKey(documentId, invoiceId?)` (no id = the first one) and a document counts as confirmed only
+  when all its invoices are. Rows that can't be loaded go to `ope_fila_no_cargada` with their reason. See `docs/carga-layout-excel.md`.
 
 ## Front-end (views)
 

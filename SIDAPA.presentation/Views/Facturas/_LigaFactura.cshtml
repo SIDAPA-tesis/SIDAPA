@@ -1,0 +1,12 @@
+@model LigaFacturaViewModel
+
+<li class="nav-item">
+    <a class="nav-link border py-1 @(Model.EsActual ? "active" : null)" aria-current="@(Model.EsActual ? "page" : null)" asp-action="Documento"
+       asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId">
+        @Model.Numero
+        @if (Model.Confirmada)
+        {
+            <span class="badge rounded-pill text-bg-success">Confirmada</span>
+        }
+    </a>
+</li>

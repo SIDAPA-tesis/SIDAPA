@@ -13,7 +13,8 @@ public interface IInvoiceRepository
 
     /// <returns><c>null</c> si el documento no existe o no es de tipo factura.</returns>
     Task<InvoiceDocumentDto?> GetInvoiceDocumentAsync(int documentId, CancellationToken ct = default);
-    Task<InvoiceEntity?> GetByDocumentIdAsync(int documentId, CancellationToken ct = default);
+    Task<InvoiceEntity?> GetByDocumentIdAsync(InvoiceKey invoice, CancellationToken ct = default);
+    Task<IReadOnlyList<DocumentInvoiceDto>> GetDocumentInvoicesAsync(int documentId, CancellationToken ct = default);
 
     /// <summary>Por nombre de archivo; si el mismo archivo se subió varias veces, la última lectura.</summary>
     Task<IReadOnlyDictionary<string, InvoiceEntity>> GetLatestByFileNamesAsync(
@@ -23,7 +24,7 @@ public interface IInvoiceRepository
     /// La factura con sus renglones, rastreada por el contexto: lo que se cambie se guarda con <see cref="SaveChangesAsync"/>.
     /// Cárgala después de bloquear la referencia; antes podría traer datos que otro usuario ya cambió.
     /// </summary>
-    Task<InvoiceEntity?> GetForEditAsync(int documentId, CancellationToken ct = default);
+    Task<InvoiceEntity?> GetForEditAsync(InvoiceKey invoice, CancellationToken ct = default);
     Task SaveChangesAsync(CancellationToken ct = default);
 
     /// <summary>Unidades y países vigentes en el Anexo 22.</summary>

@@ -9,7 +9,7 @@
         @linea.Number
         @if (Model.PuedeEditar && !Model.EnEdicion)
         {
-            <a class="btn btn-sm btn-outline-secondary d-block mt-1" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+            <a class="btn btn-sm btn-outline-secondary d-block mt-1" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId"
                asp-route-renglon="@linea.Id" asp-fragment="renglon-@linea.Id" aria-label="Editar el renglón @linea.Number">Editar</a>
         }
     </td>

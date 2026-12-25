@@ -82,6 +82,7 @@ public static class DependencyInjection
         // SCRUM-73 (HU-06): facturas leídas por sidapa-reader (el servicio se registra en AddApplication)
         services.AddScoped<IInvoiceRepository, InvoiceRepository>();
         services.AddSingleton<IExpectedInvoiceProvider, EmbeddedExpectedInvoiceProvider>();   // SCRUM-75
+        services.AddScoped<IInvoiceLayoutRepository, InvoiceLayoutRepository>();   // SCRUM-82 (HU-08)
 
         // Con servidor configurado manda correos reales; si no, solo los escribe en el log.
         services.AddSingleton(email);

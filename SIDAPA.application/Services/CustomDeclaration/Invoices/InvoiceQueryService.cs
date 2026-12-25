@@ -8,14 +8,18 @@ namespace SIDAPA.application.Services.CustomDeclaration.Invoices;
 /// <summary>Consulta de la factura leída y de la precisión de la lectura con el juego de prueba (HU-06 / SCRUM-75).</summary>
 public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoiceProvider expectedInvoices) : IInvoiceQueryService
 {
-    public async Task<ReadInvoiceDto?> GetByDocumentAsync(int documentId, CancellationToken ct = default)
+    public async Task<ReadInvoiceDto?> GetByDocumentAsync(InvoiceKey key, CancellationToken ct = default)
     {
-        var document = await invoices.GetInvoiceDocumentAsync(documentId, ct);
+        var document = await invoices.GetInvoiceDocumentAsync(key.DocumentId, ct);
         if (document is null)
             return null;
 
-        var invoice = await invoices.GetByDocumentIdAsync(documentId, ct);
-        return new ReadInvoiceDto(document, invoice is null ? null : ToDetail(invoice));
+        var invoice = await invoices.GetByDocumentIdAsync(key, ct);
+        if (invoice is null)
+            return key.InvoiceId is null ? new ReadInvoiceDto(document, null) : null;
+
+        var documentInvoices = await invoices.GetDocumentInvoicesAsync(key.DocumentId, ct);
+        return new ReadInvoiceDto(document, ToDetail(invoice), documentInvoices.Count > 1 ? documentInvoices : null);
     }
 
     public async Task<IReadOnlyList<InvoiceAccuracyItemDto>> GetAccuracyAsync(CancellationToken ct = default)
