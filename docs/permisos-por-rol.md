@@ -40,6 +40,7 @@ opciones, no protege nada por sí mismo.
 | `POST /Facturas/EditarRenglon/{id}`, `POST /Facturas/Confirmar/{id}` | `Capture` | — (los botones solo salen al Capturador y al Administrador) |
 | `/CargaFacturas/Subir/{id}` (subir el layout de facturas) | `Capture` | — (se entra desde el expediente) |
 | `/CargaFacturas/Resultado/{id}` | `Staff` | — (se entra desde la factura) |
+| `/plantillas/plantilla-layout-facturas.xlsx` | ninguna: archivo estático, sin datos | — (se baja desde `/Avisos/Nuevo` y `/CargaFacturas/Subir/{id}`) |
 | `/Pedimentos` | `Staff` | Capturador, Glosador, Administrador |
 | `/Claves`, `/Productos` | `Glosa` | Glosador, Administrador |
 | `/Usuarios`, `/Reportes` | `Administration` | Administrador |

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: campo-nuevo-en-los-dos-repos
+expected_outcome: |
+  Misma clave y rama en los dos repos, contrato documentado y probado en ambos lados, orden de merge y encargo para SCRUM-93.
+  Se corre dentro de un sandbox: sidapa-tarea/evals/sandbox.sh <carpeta> with

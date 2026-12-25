@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: reasignar-capturador-concurrente
+expected_outcome: |
+  Condicion optimista en el UPDATE, excepciones de dominio, politica de administracion y aviso tras guardar.
+  Se corre dentro de un sandbox: sidapa-tarea/evals/sandbox.sh <carpeta> with

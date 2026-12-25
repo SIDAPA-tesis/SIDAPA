@@ -1,10 +1,10 @@
-# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82, SCRUM-83, SCRUM-84)
+# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82 a SCRUM-85)
 
 El Capturador sube a la referencia el layout de la agencia (hojas **Facturas**, **Datos**, **Identificadores**, **Permisos** y
 **Series**) y SIDAPA crea todas sus facturas con sus renglones. Lo que no se puede cargar queda en una lista con el motivo.
 
 SCRUM-82 es la parte de backend; SCRUM-83, las pantallas para subir el archivo y ver el resultado; SCRUM-84, la unión de
-identificadores, permisos y series con su renglón.
+identificadores, permisos y series con su renglón; SCRUM-85, la plantilla vacía para el cliente.
 
 ## Pantallas (`CargaFacturasController`)
 
@@ -20,6 +20,23 @@ El resultado se puede volver a abrir después, desde la factura (**Ver el result
 **Corregir filas no cargadas.** A una factura ya cargada no se le agregan renglones al volver a subir el archivo. Para reemplazar
 todas, se marca el documento como *Con error* en el expediente (solo mientras esté en revisión) y se sube el archivo corregido.
 Lo que ya se había corregido a mano en las facturas anteriores no se copia a las nuevas.
+
+## Plantilla vacía para el cliente (SCRUM-85)
+
+`SIDAPA.presentation/wwwroot/plantillas/plantilla-layout-facturas.xlsx`. El Cliente la descarga en **Nuevo aviso de arribo** y el
+Capturador en **Cargar layout de facturas**, para mandársela. Las dos pantallas usan `Views/Shared/_PlantillaLayout.cshtml`.
+
+- Trae las cinco hojas del layout con solo sus encabezados. Los obligatorios van en azul oscuro. No lleva filas de ejemplo: se
+  cargarían como datos del cliente. Los ejemplos están en la hoja *Descripcion*, que el lector no lee.
+- La hoja *Descripcion* dice qué va en cada columna y qué hace SIDAPA si queda vacía. No copia el texto del layout de la agencia,
+  que promete tomar datos de un Catálogo de Partes que todavía no existe.
+- Factura, fracción y fecha tienen formato de texto, para que Excel no quite ceros a la izquierda ni cambie el orden de la fecha.
+- **El Excel que adjunta el Cliente no se carga solo.** Llega al expediente como un documento más; el Capturador lo descarga y lo
+  sube en **Cargar layout de facturas**.
+
+Para cambiarla se edita en Excel y se reemplaza el archivo. Los nombres de hojas y columnas son los de `COLUMNS_BY_SHEET` en
+`app/readers/layout_reader.py` del lector; `PlantillaLayoutTests` falla si la plantilla deja de coincidir con esa lista, pero la
+copia: si cambia en el lector, hay que cambiarla también en la prueba.
 
 ## Cómo funciona
 

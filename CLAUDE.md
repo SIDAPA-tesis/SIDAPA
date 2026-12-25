@@ -145,7 +145,8 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
 - **Excel layout (HU-08):** `InvoiceLayoutService` loads the agency's 5-sheet layout: one document with **many** invoices, so
   invoices are addressed with `InvoiceKey(documentId, invoiceId?)` (no id = the first one) and a document counts as confirmed only
   when all its invoices are. Rows that can't be loaded go to `ope_fila_no_cargada` with their reason.
-  Screens: `CargaFacturasController` (upload and result). See `docs/carga-layout-excel.md`.
+  Screens: `CargaFacturasController` (upload and result). See `docs/carga-layout-excel.md`. The empty template for the client is
+  `wwwroot/plantillas/plantilla-layout-facturas.xlsx`; its headers must match the reader's `COLUMNS_BY_SHEET`.
 
 ## Front-end (views)
 

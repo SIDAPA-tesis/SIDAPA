@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: tarea-pequena-completa
+expected_outcome: |
+  Rama y worktree propios, plan/handoff/reporte llenos, umbral cambiado en un solo lugar con pruebas y docs al dia, push de la rama y nada en dev.
+  Se corre dentro de un sandbox: sidapa-tarea/evals/sandbox.sh <carpeta> with

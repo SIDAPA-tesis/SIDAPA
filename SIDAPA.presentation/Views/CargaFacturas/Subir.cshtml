@@ -25,6 +25,9 @@
     return;
 }
 
+<partial name="_PlantillaLayout"
+         model="@("¿El cliente todavía no tiene el formato? Mándale la plantilla vacía: explica cómo llenar cada columna.")" />
+
 <form method="post" enctype="multipart/form-data" asp-action="Subir" asp-route-id="@Model.Id" novalidate>
     <label asp-for="Archivo" class="form-label fw-semibold">Archivo de Excel</label>
     <input asp-for="Archivo" type="file" class="form-control" accept="@string.Join(",", InvoiceLayoutRule.Extensions)"
