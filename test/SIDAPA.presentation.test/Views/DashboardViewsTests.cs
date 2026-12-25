@@ -95,6 +95,7 @@ public class DashboardViewsTests(SidapaWebFactory factory) : IClassFixture<Sidap
     [InlineData("/Expedientes/Detalle/1", RolesEnum.GLOSADOR)]
     [InlineData("/Facturas/Documento/1", RolesEnum.CAPTURADOR)]
     [InlineData("/Facturas/Precision", RolesEnum.GLOSADOR)]
+    [InlineData("/CargaFacturas/Subir/1", RolesEnum.CAPTURADOR)]
     public async Task Pantalla_TodasSusHojasDeEstiloExisten(string ruta, RolesEnum rol)
     {
         _pedimentos.ObtenerAsync(1, Arg.Any<CancellationToken>())

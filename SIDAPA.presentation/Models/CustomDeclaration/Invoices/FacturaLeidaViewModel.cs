@@ -94,6 +94,8 @@ public class FacturaLeidaViewModel
 
     public bool Coincide => Factura?.Difference == 0m;
 
+    public bool VieneDeLayout => Factura?.ReadSource == InvoiceLayoutRule.ReadSource;
+
     // Solo PDF y XML: es lo que Expedientes/Archivo sirve para mostrarse dentro del iframe.
     // ValidateNever: MVC lee las propiedades al validar el POST, antes de Completar, y Documento todavía está vacío.
     [ValidateNever]

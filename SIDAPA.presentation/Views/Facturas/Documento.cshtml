@@ -33,7 +33,25 @@
         <span class="badge rounded-pill text-bg-success align-middle fs-6">Confirmada</span>
     }
 </h1>
-<p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
+<p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)
+    @if (Model.VieneDeLayout)
+    {
+        <a asp-controller="CargaFacturas" asp-action="Resultado" asp-route-id="@Model.Documento.DocumentId">Ver el resultado de la carga</a>
+    }
+</p>
+
+@if (Model.FacturasDelDocumento.Count > 0)
+{
+    <nav class="mb-4" aria-label="Facturas de este archivo">
+        <p class="mb-2">Este archivo trae @Model.FacturasDelDocumento.Count facturas. Cada una se revisa y se confirma por separado.</p>
+        <ul class="nav nav-pills gap-1">
+            @foreach (var otra in Model.FacturasDelDocumento)
+            {
+                <partial name="_LigaFactura" model="LigaFacturaViewModel.De(otra, Model.Documento.DocumentId, Model.EsActual(otra))" />
+            }
+        </ul>
+    </nav>
+}
 
 @if (Model.FacturasDelDocumento.Count > 0)
 {

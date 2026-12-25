@@ -1,0 +1,44 @@
+@model SubirLayoutViewModel
+
+@{
+    Layout = "_dashboardLayout";
+    ViewData["Title"] = "Cargar layout de facturas";
+    var maxMb = DocumentFileRule.maxSizeInBytes / (1024 * 1024);
+}
+
+<a class="btn btn-sm btn-link px-0 mb-2" asp-controller="Expedientes" asp-action="Detalle"
+   asp-route-id="@Model.Id">Volver al expediente @Model.ReferenciaNumber</a>
+
+<h1 class="h3 mb-1">Cargar layout de facturas</h1>
+<p class="text-body-secondary mb-4">Referencia <span class="font-monospace">@Model.ReferenciaNumber</span> de @Model.Cliente</p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+}
+
+@if (!Model.AceptaFacturas)
+{
+    <div class="alert alert-secondary" role="status">
+        Las facturas de esta referencia ya están confirmadas: no se le pueden cargar más.
+    </div>
+    return;
+}
+
+<form method="post" enctype="multipart/form-data" asp-action="Subir" asp-route-id="@Model.Id" novalidate>
+    <label asp-for="Archivo" class="form-label fw-semibold">Archivo de Excel</label>
+    <input asp-for="Archivo" type="file" class="form-control" accept="@string.Join(",", InvoiceLayoutRule.Extensions)"
+           required aria-describedby="archivo-ayuda" />
+    <p id="archivo-ayuda" class="form-text mb-4">
+        Formato .xls o .xlsx de máximo @maxMb MB, con las hojas Facturas, Datos, Identificadores, Permisos y Series.
+    </p>
+
+    <h2 class="h6">Qué se revisa</h2>
+    <ul class="ps-3 mb-4">
+        <li>Se crea cada factura con sus renglones. Quedan sin confirmar hasta que las revises.</li>
+        <li>Un renglón sin número de factura o sin número de renglón (LN) no se carga. Al terminar verás la lista con el motivo.</li>
+        <li>Una factura que ya está en la referencia no se vuelve a cargar.</li>
+    </ul>
+
+    <button type="submit" class="btn btn-primary">Cargar facturas</button>
+</form>

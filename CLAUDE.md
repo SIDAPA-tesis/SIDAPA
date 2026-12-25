@@ -144,7 +144,8 @@ Statuses and the **Definition of Done** are documented in `docs/estatus-y-defini
   in yellow what is below `InvoiceReadingRule.LowConfidenceThreshold` (85 %). A field without entry is not highlighted.
 - **Excel layout (HU-08):** `InvoiceLayoutService` loads the agency's 5-sheet layout: one document with **many** invoices, so
   invoices are addressed with `InvoiceKey(documentId, invoiceId?)` (no id = the first one) and a document counts as confirmed only
-  when all its invoices are. Rows that can't be loaded go to `ope_fila_no_cargada` with their reason. See `docs/carga-layout-excel.md`.
+  when all its invoices are. Rows that can't be loaded go to `ope_fila_no_cargada` with their reason.
+  Screens: `CargaFacturasController` (upload and result). See `docs/carga-layout-excel.md`.
 
 ## Front-end (views)
 
