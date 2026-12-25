@@ -37,6 +37,7 @@ opciones, no protege nada por sí mismo.
 | `/Expedientes` (consulta y vista previa) | `Staff` | Capturador, Glosador, Administrador |
 | `POST /Expedientes/Detalle/{id}` (marcar documentos) | `Capture` | — (los botones solo salen al Capturador y al Administrador) |
 | `/Facturas/Documento/{id}`, `/Facturas/Precision` | `Staff` | — (se entra desde el expediente) |
+| `POST /Facturas/EditarRenglon/{id}`, `POST /Facturas/Confirmar/{id}` | `Capture` | — (los botones solo salen al Capturador y al Administrador) |
 | `/Pedimentos` | `Staff` | Capturador, Glosador, Administrador |
 | `/Claves`, `/Productos` | `Glosa` | Glosador, Administrador |
 | `/Usuarios`, `/Reportes` | `Administration` | Administrador |

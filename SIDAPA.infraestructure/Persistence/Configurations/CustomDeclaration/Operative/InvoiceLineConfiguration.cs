@@ -21,6 +21,7 @@ public class InvoiceLineConfiguration : IEntityTypeConfiguration<InvoiceLineEnti
         builder.Property(x => x.UnitCode).HasColumnName("clave_unidad").HasMaxLength(2);
         builder.Property(x => x.UnitPrice).HasColumnName("precio_unitario").HasPrecision(16, 5);
         builder.Property(x => x.Amount).HasColumnName("importe").HasPrecision(16, 2);
+        builder.Property(x => x.WeightKg).HasColumnName("peso").HasPrecision(14, 3);
         builder.Property(x => x.OriginCountryCode).HasColumnName("clave_pais_origen").HasMaxLength(3).IsFixedLength();
         builder.Property(x => x.Confidence).HasColumnName("confianza").HasPrecision(5, 2);
         builder.Property(x => x.FieldConfidence).HasFieldConfidenceColumn();

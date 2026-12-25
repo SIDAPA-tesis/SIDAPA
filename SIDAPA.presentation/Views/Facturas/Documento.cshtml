@@ -27,8 +27,34 @@
     var bajas = f.LowConfidence;
 }
 
-<h1 class="h3 mb-1 text-break">Factura <partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero, bajas, InvoiceReadField.InvoiceNumber)" /></h1>
+<h1 class="h3 mb-1 text-break">Factura <partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero, bajas, InvoiceReadField.InvoiceNumber)" />
+    @if (f.IsConfirmed)
+    {
+        <span class="badge rounded-pill text-bg-success align-middle fs-6">Confirmada</span>
+    }
+</h1>
 <p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
+
+@* Con un renglón abierto, su formulario pinta estos avisos junto a los campos. *@
+@if (!Model.FormularioAbierto)
+{
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+}
+
+@if (Model.Faltantes.Count > 0)
+{
+    <ul class="mb-4">
+        @foreach (var falta in Model.Faltantes)
+        {
+            var renglonId = f.Lines.First(linea => linea.Number == falta.LineNumber).Id;
+            <li>
+                Renglón @falta.LineNumber: falta @CampoFactura.Etiqueta(falta.Field).ToLowerInvariant().
+                <a asp-action="Documento" asp-route-id="@Model.Documento.DocumentId" asp-route-renglon="@renglonId"
+                   asp-fragment="renglon-@renglonId">Completar<span class="visually-hidden"> el renglón @falta.LineNumber</span></a>
+            </li>
+        }
+    </ul>
+}
 
 @if (Model.HayDatosDudosos)
 {
@@ -95,17 +121,21 @@
             </section>
         </div>
 
-        <h2 class="h5">Renglones (@f.Lines.Count)</h2>
+        <h2 class="h5" id="renglones">Renglones (@f.Lines.Count)</h2>
+        @if (Model.Mensaje is not null)
+        {
+            <div class="alert alert-success py-2" role="status">@Model.Mensaje</div>
+        }
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-sm table-hover align-middle small">
                 <thead>
                     <tr>
-                        <th scope="col" class="text-end">Núm.</th>
-                        <th scope="col">Número de parte</th>
-                        <th scope="col">Descripción</th>
+                        <th scope="col">Núm.</th>
+                        <th scope="col">Parte y descripción</th>
                         <th scope="col" class="text-end">Cantidad</th>
                         <th scope="col">Unidad</th>
                         <th scope="col">País de origen</th>
+                        <th scope="col" class="text-end">Peso (kg)</th>
                         <th scope="col" class="text-end">Precio unitario</th>
                         <th scope="col" class="text-end">Importe</th>
                     </tr>
@@ -113,7 +143,11 @@
                 <tbody>
                     @foreach (var renglon in f.Lines)
                     {
-                        <partial name="_RenglonFactura" model="renglon" />
+                        <partial name="_RenglonFactura" model="Model.Fila(renglon)" />
+                        @if (Model.FormularioAbierto && renglon.Id == Model.Renglon)
+                        {
+                            <partial name="_EditarRenglon" for="Edicion" />
+                        }
                     }
                 </tbody>
                 <tfoot class="table-group-divider">
@@ -134,6 +168,14 @@
                 </tfoot>
             </table>
         </div>
+
+        @if (Model.PuedeEditar && !Model.FormularioAbierto)
+        {
+            <form method="post" asp-action="Confirmar" asp-route-id="@Model.Documento.DocumentId" class="d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">Confirmar factura</button>
+                <span class="small text-body-secondary">Después de confirmarla ya no se puede corregir.</span>
+            </form>
+        }
     </div>
 </div>
 

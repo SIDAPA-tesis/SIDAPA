@@ -29,7 +29,8 @@ public static class InvoiceChangeRule
         Compare("clave_unidad", before.UnitCode, after.UnitCode),
         Compare("precio_unitario", before.UnitPrice, after.UnitPrice),
         Compare("importe", before.Amount, after.Amount),
-        Compare("clave_pais_origen", before.OriginCountryCode, after.OriginCountryCode));
+        Compare("clave_pais_origen", before.OriginCountryCode, after.OriginCountryCode),
+        Compare("peso", before.WeightKg, after.WeightKg));
 
     private static IReadOnlyList<FieldChange> Changes(params FieldChange?[] compared) =>
         compared.OfType<FieldChange>().ToList();

@@ -4,7 +4,7 @@ Cuando el Capturador corrige un dato de una factura leída, queda registro de **
 **antes y después**. Se guarda en `ope_cambio_factura`, una fila por dato que cambió.
 
 ```csharp
-// En el servicio que guarda la corrección (SCRUM-78), inyectar IInvoiceChangeService e IUnitOfWork:
+// Así lo usa InvoiceEditingService (SCRUM-78, ver correccion-de-facturas.md). Inyectar IInvoiceChangeService e IUnitOfWork:
 await using var tx = await unitOfWork.BeginTransactionAsync(ct);
 var before = /* copia del renglón como estaba */;
 // … aplicar los cambios al renglón y guardarlo …
@@ -14,7 +14,7 @@ await tx.CommitAsync(ct);
 
 | Método | Para qué |
 |---|---|
-| `RecordLineEditAsync` | Datos del renglón: numero_parte, descripcion, cantidad, clave_unidad, precio_unitario, importe, clave_pais_origen |
+| `RecordLineEditAsync` | Datos del renglón: numero_parte, descripcion, cantidad, clave_unidad, precio_unitario, importe, clave_pais_origen, peso |
 | `RecordHeaderEditAsync` | Datos generales: numero_factura, fecha_factura, clave_moneda, incoterm, valor_moneda |
 | `GetHistoryAsync` | Historial de la factura, el más reciente primero, con el nombre de quien hizo cada cambio |
 

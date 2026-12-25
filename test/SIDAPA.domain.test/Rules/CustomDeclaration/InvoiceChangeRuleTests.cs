@@ -53,6 +53,16 @@ public class InvoiceChangeRuleTests
     }
 
     [Fact]
+    public void LineChanges_CapturaElPeso_LoRegistraDesdeVacio()
+    {
+        var before = Line();
+        var after = Copy(before);
+        after.WeightKg = 12.5m;
+
+        InvoiceChangeRule.LineChanges(before, after).ShouldBe([new FieldChange("peso", null, "12.5")]);
+    }
+
+    [Fact]
     public void LineChanges_CorrigePrecioEImporte_RegresaAmbosConValorAntesYDespues()
     {
         var before = Line();

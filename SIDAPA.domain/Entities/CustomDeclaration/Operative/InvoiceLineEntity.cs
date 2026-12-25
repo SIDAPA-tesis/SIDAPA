@@ -23,6 +23,8 @@ public class InvoiceLineEntity
     public decimal? UnitPrice { get; set; }
     /// <summary>Importe.</summary>
     public decimal? Amount { get; set; }
+    /// <summary>Peso en kg; lo captura el Capturador, el lector no lo manda.</summary>
+    public decimal? WeightKg { get; set; }
     /// <summary>País de origen.</summary>
     public string? OriginCountryCode { get; set; }
     /// <summary>Porcentaje de seguridad de la lectura.</summary>

@@ -2911,6 +2911,11 @@ namespace SIDAPA.infraestructure.Migrations
                         .HasColumnType("numeric(16,5)")
                         .HasColumnName("precio_unitario");
 
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)")
+                        .HasColumnName("peso");
+
                     b.HasKey("Id")
                         .HasName("pk_ope_renglon_factura");
 

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 using SIDAPA.application.Interface.CustomDeclaration.Invoices;
+using SIDAPA.domain.Entities.Core.Operative;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
 using SIDAPA.domain.Enums.Core;
+using SIDAPA.domain.Rules.CustomDeclaration;
 using SIDAPA.infraestructure.Persistence;
 
 namespace SIDAPA.infraestructure.Repositories.CustomDeclaration.Invoices;
@@ -66,6 +68,54 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             .Where(i => latestIds.Contains(i.Id))
             .ToDictionaryAsync(i => i.Document!.FileName, ct);
     }
+
+    public Task<InvoiceEntity?> GetForEditAsync(int documentId, CancellationToken ct = default) =>
+        context.Invoices
+            .Include(i => i.Lines)
+            .Where(i => i.DocumentId == documentId)
+            .OrderByDescending(i => i.Id)
+            .FirstOrDefaultAsync(ct);
+
+    public Task SaveChangesAsync(CancellationToken ct = default) => context.SaveChangesAsync(ct);
+
+    public async Task<InvoiceLineOptionsDto> GetLineOptionsAsync(CancellationToken ct = default) => new(
+        await context.UnitsOfMeasure.Where(u => u.IsActive).OrderBy(u => u.Description)
+            .Select(u => new CatalogOptionDto(u.Code, u.Description)).ToListAsync(ct),
+        await context.Countries.Where(c => c.IsActive).OrderBy(c => c.Name)
+            .Select(c => new CatalogOptionDto(c.Code, c.Name)).ToListAsync(ct));
+
+    public async Task<InvoiceProgress> GetProgressAsync(int referenciaId, CancellationToken ct = default)
+    {
+        var documents = await CountedInvoiceDocuments()
+            .Where(d => d.ReferenciaId == referenciaId)
+            .Select(d => new
+            {
+                IsRead = context.Invoices.Any(i => i.DocumentId == d.Id),
+                IsConfirmed = context.Invoices.Any(i => i.DocumentId == d.Id && i.IsConfirmed)
+            })
+            .ToListAsync(ct);
+        return new InvoiceProgress(documents.Count, documents.Count(d => d.IsRead), documents.Count(d => d.IsConfirmed));
+    }
+
+    public async Task<IReadOnlyList<ReadReferenciaDto>> GetFullyReadReferenciasAsync(CancellationToken ct = default)
+    {
+        var documents = CountedInvoiceDocuments();
+        return await context.Referencias
+            .Where(r => r.StatusId == (short)ReferenciaStatusEnum.EXPEDIENTE_COMPLETO
+                        && r.CapturadorId != null
+                        && documents.Any(d => d.ReferenciaId == r.Id)
+                        && !documents.Any(d => d.ReferenciaId == r.Id
+                                                               && !context.Invoices.Any(i => i.DocumentId == d.Id)))
+            .OrderBy(r => r.Id)
+            .Select(r => new ReadReferenciaDto(r.Id, r.CapturadorId!.Value))
+            .ToListAsync(ct);
+    }
+
+    private IQueryable<DocumentEntity> CountedInvoiceDocuments() =>
+        context.Documents.AsNoTracking().Where(d =>
+            d.DocumentTypeId == (short)DocumentTypeEnum.FACTURA_COMERCIAL_CFDI_COMERCIO_EXTERIOR
+            && d.Status != nameof(DocumentStatusEnum.ERROR)
+            && d.Status != nameof(DocumentStatusEnum.FALTANTE));
 
     private IQueryable<InvoiceEntity> InvoicesWithDetail() =>
         context.Invoices.AsNoTracking().Include(i => i.Lines).Include(i => i.Supplier);
