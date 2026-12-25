@@ -8,8 +8,8 @@ using SIDAPA.presentation.Security;
 namespace SIDAPA.presentation.Controllers.Web.CustomDeclaration.Invoices;
 
 /// <summary>
-/// HU-06 (SCRUM-75): consulta de la factura leída y de la precisión de la lectura. HU-07 (SCRUM-78): corregir sus
-/// renglones y confirmarla, solo Capturador y Administrador (política Capture).
+/// HU-06 (SCRUM-75): consulta de la factura leída y de la precisión de la lectura. HU-07 (SCRUM-78, SCRUM-80): corregirla
+/// y confirmarla, solo Capturador y Administrador (política Capture).
 /// </summary>
 [Authorize(Policy = Policies.Staff)]
 public class FacturasController(
@@ -18,20 +18,47 @@ public class FacturasController(
     IAuthorizationService authorization) : Controller
 {
     private const string Renglones = "renglones";
+    private const string DatosGenerales = "datos-generales";
 
     [TempData] public string? Mensaje { get; set; }
+    [TempData] public string? MensajeGenerales { get; set; }
 
     private int? UserId => int.TryParse(User.FindFirst("sub")?.Value, out var id) ? id : null;
 
     [HttpGet]
-    public async Task<IActionResult> Documento(int id, int? renglon, CancellationToken ct)
+    public async Task<IActionResult> Documento(int id, int? renglon, bool generales, CancellationToken ct)
     {
-        var model = new FacturaLeidaViewModel { Id = id, Renglon = renglon };
+        var model = new FacturaLeidaViewModel { Id = id, Renglon = renglon, Generales = generales };
         if (!await CompletarAsync(model, ct))
             return NotFound();
 
         model.Mensaje = Mensaje;
+        model.MensajeGenerales = MensajeGenerales;
         return View(model);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Policies.Capture)]
+    [ValidateAntiForgeryToken]
+    [TypeFilter(typeof(DomainExceptionFilter), Arguments = new object[] { nameof(Documento) })]
+    public async Task<IActionResult> EditarGenerales(FacturaLeidaViewModel model, CancellationToken ct)
+    {
+        if (UserId is not { } userId)
+            return Forbid();
+        if (model.EdicionGenerales is not { } formulario)
+            return BadRequest();
+
+        // Antes de guardar: si algo falla, la vista ya trae la factura con el formulario abierto.
+        model.Generales = true;
+        if (!await CompletarAsync(model, ct))
+            return NotFound();
+        if (!ModelState.IsValid)
+            return View(nameof(Documento), model);
+
+        var cambios = await edicion.UpdateHeaderAsync(formulario.ToDto(model.Id), userId, ct);
+
+        MensajeGenerales = FacturaLeidaViewModel.MensajeGuardados(cambios);
+        return RedirectToAction(nameof(Documento), null, new { id = model.Id }, DatosGenerales);
     }
 
     [HttpPost]
@@ -84,9 +111,10 @@ public class FacturasController(
             return false;
 
         var puedeCapturar = (await authorization.AuthorizeAsync(User, Policies.Capture)).Succeeded;
-        var opciones = puedeCapturar && model.Renglon is not null ? await edicion.GetLineOptionsAsync(ct) : null;
+        var opcionesRenglon = puedeCapturar && model.Renglon is not null ? await edicion.GetLineOptionsAsync(ct) : null;
+        var opcionesGenerales = puedeCapturar && model.Generales ? await edicion.GetHeaderOptionsAsync(ct) : null;
 
-        model.Completar(factura, puedeCapturar, opciones);
+        model.Completar(factura, puedeCapturar, opcionesRenglon, opcionesGenerales);
         return true;
     }
 }

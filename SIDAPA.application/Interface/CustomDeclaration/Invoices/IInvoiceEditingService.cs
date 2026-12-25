@@ -3,10 +3,15 @@ using SIDAPA.domain.Enums.Core;
 
 namespace SIDAPA.application.Interface.CustomDeclaration.Invoices;
 
-/// <summary>HU-07 (SCRUM-78): el Capturador corrige los renglones de la factura leída y la confirma.</summary>
+/// <summary>HU-07 (SCRUM-78, SCRUM-80): el Capturador corrige la factura leída y la confirma.</summary>
 public interface IInvoiceEditingService
 {
+    Task<InvoiceHeaderOptionsDto> GetHeaderOptionsAsync(CancellationToken ct = default);
+
     Task<InvoiceLineOptionsDto> GetLineOptionsAsync(CancellationToken ct = default);
+
+    /// <returns>Cuántos datos cambiaron; 0 si se guardó igual.</returns>
+    Task<int> UpdateHeaderAsync(UpdateInvoiceHeaderDto header, int userId, CancellationToken ct = default);
 
     Task<UpdatedInvoiceLineDto> UpdateLineAsync(UpdateInvoiceLineDto line, int userId, CancellationToken ct = default);
 

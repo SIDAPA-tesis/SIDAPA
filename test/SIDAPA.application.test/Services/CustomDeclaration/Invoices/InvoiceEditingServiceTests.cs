@@ -11,7 +11,7 @@ using SIDAPA.domain.Rules.CustomDeclaration;
 
 namespace SIDAPA.application.test.Services.CustomDeclaration.Invoices;
 
-/// <summary>Pruebas de <see cref="InvoiceEditingService"/>: corregir renglones y confirmar la factura (HU-07 / SCRUM-78).</summary>
+/// <summary>Pruebas de <see cref="InvoiceEditingService"/>: corregir y confirmar la factura (HU-07 / SCRUM-78, SCRUM-80).</summary>
 public class InvoiceEditingServiceTests
 {
     private const int DocumentId = 31;
@@ -45,6 +45,8 @@ public class InvoiceEditingServiceTests
             var requested = call.Arg<CatalogCodesDto>();
             return requested with
             {
+                Currencies = requested.Currencies.Intersect(["USD", "MXP"]).ToHashSet(),
+                Incoterms = requested.Incoterms.Intersect(["FOB", "CIF"]).ToHashSet(),
                 Units = requested.Units.Intersect(["6", "1"]).ToHashSet(),
                 Countries = requested.Countries.Intersect(["FRA", "MEX"]).ToHashSet()
             };
@@ -185,6 +187,88 @@ public class InvoiceEditingServiceTests
     }
 
     [Fact]
+    public async Task UpdateHeaderAsync_CompletaElIncoterm_LoGuardaQuitaSuAvisoYRegistraElCambio()
+    {
+        _invoice.IncotermCode = null;
+
+        (await _service.UpdateHeaderAsync(Header() with { IncotermCode = " CIF " }, UserId, _ct)).ShouldBe(1);
+
+        _invoice.IncotermCode.ShouldBe("CIF");
+        _invoice.ReadWarnings.ShouldBe([DifferenceWarning]);   // el de «No se encontró el incoterm» ya no aplica
+        var change = _changes.Saved.ShouldHaveSingleItem();
+        (change.InvoiceId, change.InvoiceLineId, change.Field, change.OldValue, change.NewValue, change.ChangedByUserId)
+            .ShouldBe((90, null, "incoterm", null, "CIF", UserId));
+        (_unitOfWork.Committed, _unitOfWork.RolledBack).ShouldBe((1, 0));
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_CorrigeElTotal_ActualizaElAvisoDeDiferencia()
+    {
+        await _service.UpdateHeaderAsync(Header() with { Total = 1455m }, UserId, _ct);
+
+        _invoice.ValueInCurrency.ShouldBe(1455m);
+        _invoice.ReadWarnings.ShouldBe([OtherWarning]);
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_DatoCorregido_DejaDeSerDudosoPeroLosDemasNo()
+    {
+        _invoice.FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Total] = 60m, [InvoiceReadField.Currency] = 70m };
+
+        await _service.UpdateHeaderAsync(Header() with { Total = 1455m }, UserId, _ct);
+
+        _invoice.FieldConfidence.Keys.ShouldBe([InvoiceReadField.Currency]);
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_DatosVacios_LosGuardaComoNull()
+    {
+        await _service.UpdateHeaderAsync(new UpdateInvoiceHeaderDto(DocumentId, " ", null, "", null, null), UserId, _ct);
+
+        (_invoice.InvoiceNumber, _invoice.InvoiceDate, _invoice.CurrencyCode, _invoice.IncotermCode, _invoice.ValueInCurrency)
+            .ShouldBe((null, null, null, null, null));
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_SinCambios_NoRegistraNada()
+    {
+        (await _service.UpdateHeaderAsync(Header(), UserId, _ct)).ShouldBe(0);
+
+        _changes.SaveCalls.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData("MXN", "FOB", "moneda")]      // el CFDI dice MXN; el Apéndice 5, MXP
+    [InlineData("USD", "ZZZ", "incoterm")]
+    public async Task UpdateHeaderAsync_ClaveNoVigente_LaRechazaSinGuardar(string currency, string incoterm, string field)
+    {
+        var error = await Should.ThrowAsync<InvalidInvoiceHeaderException>(() =>
+            _service.UpdateHeaderAsync(Header() with { CurrencyCode = currency, IncotermCode = incoterm }, UserId, _ct));
+
+        error.Message.ShouldContain(field);
+        await ShouldNotHaveSavedAsync();
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_TotalNegativo_LoRechazaSinGuardar()
+    {
+        await Should.ThrowAsync<InvalidInvoiceHeaderException>(() =>
+            _service.UpdateHeaderAsync(Header() with { Total = -1m }, UserId, _ct));
+
+        await ShouldNotHaveSavedAsync();
+    }
+
+    [Fact]
+    public async Task UpdateHeaderAsync_FacturaYaConfirmada_LaRechaza()
+    {
+        _invoice.IsConfirmed = true;
+
+        await Should.ThrowAsync<InvoiceAlreadyConfirmedException>(() => _service.UpdateHeaderAsync(Header(), UserId, _ct));
+
+        await ShouldNotHaveSavedAsync();
+    }
+
+    [Fact]
     public async Task ConfirmAsync_UltimaFactura_LaConfirmaYMueveLaReferencia()
     {
         var status = await _service.ConfirmAsync(DocumentId, UserId, _ct);
@@ -218,6 +302,20 @@ public class InvoiceEditingServiceTests
     }
 
     [Fact]
+    public async Task ConfirmAsync_DatoGeneralVacio_NoLaConfirmaHastaCompletarlo()
+    {
+        _invoice.CurrencyCode = null;
+
+        await Should.ThrowAsync<InvoiceIncompleteException>(() => _service.ConfirmAsync(DocumentId, UserId, _ct));
+        _invoice.IsConfirmed.ShouldBeFalse();
+        await ShouldNotHaveSavedAsync();
+
+        await _service.UpdateHeaderAsync(Header() with { CurrencyCode = "MXP" }, UserId, _ct);
+        await _service.ConfirmAsync(DocumentId, UserId, _ct);
+        _invoice.IsConfirmed.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task ConfirmAsync_YaConfirmada_LoDice()
     {
         _invoice.IsConfirmed = true;
@@ -232,6 +330,8 @@ public class InvoiceEditingServiceTests
         _unitOfWork.Committed.ShouldBe(0);
     }
 
+    private static UpdateInvoiceHeaderDto Header() => new(DocumentId, "F-1", new DateOnly(2026, 2, 12), "USD", "FOB", 1460m);
+
     private static UpdateInvoiceLineDto Edit() => new(DocumentId, 1, 10m, "6", 125.50m, "Crema hidratante", "FRA", null);
 
     private static InvoiceEntity Invoice() => new()
@@ -240,6 +340,10 @@ public class InvoiceEditingServiceTests
         DocumentId = DocumentId,
         ReferenciaId = ReferenciaId,
         ReadSource = "XML",
+        InvoiceNumber = "F-1",
+        InvoiceDate = new DateOnly(2026, 2, 12),
+        CurrencyCode = "USD",
+        IncotermCode = "FOB",
         ValueInCurrency = 1460m,
         ReadWarnings = [OtherWarning, DifferenceWarning],
         Lines = new List<InvoiceLineEntity>

@@ -29,6 +29,9 @@ public interface IInvoiceRepository
     /// <summary>Unidades y países vigentes en el Anexo 22.</summary>
     Task<InvoiceLineOptionsDto> GetLineOptionsAsync(CancellationToken ct = default);
 
+    /// <summary>Monedas e incoterms vigentes en el Anexo 22.</summary>
+    Task<InvoiceHeaderOptionsDto> GetHeaderOptionsAsync(CancellationToken ct = default);
+
     /// <summary>Sin los documentos marcados con error o como faltantes: esas facturas ya se reemplazaron.</summary>
     Task<InvoiceProgress> GetProgressAsync(int referenciaId, CancellationToken ct = default);
 

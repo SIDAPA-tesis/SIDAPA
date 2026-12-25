@@ -2,6 +2,11 @@
    Solo el armazón del layout: lo de cada pantalla va en css/vistas/<vista>.css y con Bootstrap.
    Colores y medidas de css/base/theme.css. */
 
+/* La barra superior es fija: sin esto tapa el destino de las anclas (#renglones, #datos-generales). */
+html {
+    scroll-padding-top: calc(var(--sidapa-topbar-height) + 1rem);
+}
+
 body {
     background: var(--sidapa-color-background);
 }

@@ -8,7 +8,7 @@ using SIDAPA.domain.Rules.CustomDeclaration;
 namespace SIDAPA.presentation.Models.CustomDeclaration.Invoices;
 
 /// <summary>Formulario de un renglón (SCRUM-78). Los límites de cada número los revisa <c>InvoiceLineRule</c>.</summary>
-public class EditarRenglonViewModel
+public class EditarRenglonViewModel : EdicionLecturaViewModel
 {
     [Display(Name = "Cantidad")]
     [Required(ErrorMessage = "Escribe la cantidad.")]
@@ -50,6 +50,7 @@ public class EditarRenglonViewModel
     {
         DocumentoId = documentoId;
         Linea = linea;
+        Bajas = linea.LowConfidence;
         Unidades = Lista(opciones.Units);
         Paises = Lista(opciones.Countries);
     }
@@ -57,11 +58,6 @@ public class EditarRenglonViewModel
     // Llamar solo con el modelo ya validado: los obligatorios no vienen vacíos.
     public UpdateInvoiceLineDto ToDto(int documentoId, int renglonId) =>
         new(documentoId, renglonId, Cantidad!.Value, Unidad!, PrecioUnitario!.Value, Descripcion, PaisOrigen, Peso);
-
-    public decimal? SeguridadBaja(string campo) =>
-        Linea.LowConfidence is { } bajas && bajas.TryGetValue(campo, out var seguridad) ? seguridad : null;
-
-    public string? Resalte(string campo) => SeguridadBaja(campo) is null ? null : "bg-warning-subtle border-warning";
 
     public static int MaxDescripcion => InvoiceReadingRule.MaxDescriptionLength;
 

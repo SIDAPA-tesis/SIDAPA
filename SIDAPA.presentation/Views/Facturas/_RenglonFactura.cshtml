@@ -22,5 +22,5 @@
     <td><partial name="_DatoLeido" model="DatoLeidoViewModel.De(linea.OriginCountryCode, bajas, InvoiceReadField.OriginCountry)" /></td>
     <td class="text-end text-nowrap">@(FacturaLeidaViewModel.Cantidad(linea.WeightKg) ?? "—")</td>
     <td class="text-end text-nowrap @Model.Senal("precio_unitario")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Precio(linea.UnitPrice), bajas, InvoiceReadField.UnitPrice)" /></td>
-    <td class="text-end text-nowrap"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(linea.Amount), bajas, InvoiceReadField.Amount)" /></td>
+    <td class="text-end text-nowrap @Model.Senal("importe")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(linea.Amount), bajas, InvoiceReadField.Amount)" /></td>
 </tr>
