@@ -62,7 +62,8 @@ El contrato `POST /layouts/read` no cambia.
 
 Cada paso es un commit que compila.
 
-- [ ] LN único por factura en la base, con su migración y sus pruebas contra PostgreSQL
+- [x] Compilar `dev`: el doble de `FacturasAceptacionTests` seguía con la interfaz anterior a SCRUM-82
+- [x] LN único por factura en la base, con su migración y sus pruebas contra PostgreSQL
 - [ ] El detalle de la factura y el resultado de la carga regresan lo que se unió, con pruebas
 - [ ] Las pantallas lo muestran, con pruebas
 - [ ] Aceptación con el archivo y el lector reales; documentación

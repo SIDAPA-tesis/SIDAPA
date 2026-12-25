@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SIDAPA.application.DTOs.Core.Documents;
 using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 using SIDAPA.application.DTOs.TaxScan;
@@ -127,6 +128,40 @@ public class InvoiceLayoutRepositoryTests(PostgresFixture db, ITestOutputHelper 
         line.Identificadores.ShouldHaveSingleItem().Complement1.ShouldBe("EMU");
         line.Permits.ShouldHaveSingleItem().Quantity.ShouldBe(2.125m);
         line.Series.ShouldHaveSingleItem().SerialNumber.ShouldBe("SN-1");
+    }
+
+    [Fact]
+    public async Task AddAsync_LnRepetidoEnLaMismaFactura_LaBaseLoRechazaSinGuardarNada()
+    {
+        var (referenciaId, userId) = await ReferenciaAsync();
+        var invoice = Invoice(referenciaId, "F-1");
+        invoice.Lines.Add(new InvoiceLineEntity { LineNumber = 10 });
+        invoice.Lines.Add(new InvoiceLineEntity { LineNumber = 10 });
+
+        var error = await Should.ThrowAsync<DbUpdateException>(() => AddAsync(referenciaId, userId, invoice));
+
+        error.InnerException.ShouldBeOfType<PostgresException>().ConstraintName.ShouldBe("uq_ope_renglon_factura_1");
+        await using var verify = db.CreateContext();
+        (await verify.Invoices.AnyAsync(i => i.ReferenciaId == referenciaId, _ct)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task AddAsync_MismoLnEnOtraFacturaORenglonesSinLn_SiSeGuardan()
+    {
+        var (referenciaId, userId) = await ReferenciaAsync();
+        var first = Invoice(referenciaId, "F-1");
+        first.Lines.Add(new InvoiceLineEntity { LineNumber = 1 });
+        var second = Invoice(referenciaId, "F-2");
+        second.Lines.Add(new InvoiceLineEntity { LineNumber = 1 });
+        // Los XML y PDF no traen LN: todos sus renglones lo tienen vacío.
+        var xml = Invoice(referenciaId, "F-XML");
+        xml.Lines.Add(new InvoiceLineEntity());
+        xml.Lines.Add(new InvoiceLineEntity());
+
+        await AddAsync(referenciaId, userId, first, second, xml);
+
+        await using var verify = db.CreateContext();
+        (await verify.InvoiceLines.CountAsync(line => line.Invoice.ReferenciaId == referenciaId, _ct)).ShouldBe(4);
     }
 
     [Fact]

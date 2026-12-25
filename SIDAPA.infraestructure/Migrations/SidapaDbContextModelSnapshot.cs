@@ -2977,13 +2977,15 @@ namespace SIDAPA.infraestructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ope_renglon_factura");
 
-                    b.HasIndex("InvoiceId");
-
                     b.HasIndex("OriginCountryCode");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("UnitCode");
+
+                    b.HasIndex("InvoiceId", "LineNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_ope_renglon_factura_1");
 
                     b.ToTable("ope_renglon_factura", "sidapa");
                 });
