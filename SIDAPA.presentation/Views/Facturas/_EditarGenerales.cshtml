@@ -1,0 +1,55 @@
+@model EditarGeneralesViewModel
+
+<form method="post" asp-action="EditarGenerales" asp-route-id="@Model.DocumentoId" asp-fragment="datos-generales"
+      aria-labelledby="datos-generales" novalidate>
+    @* asp-validation-summary buscaría los errores con el prefijo "EdicionGenerales"; DomainExceptionFilter los deja sin prefijo. *@
+    @if (ViewData.ModelState[string.Empty] is { Errors: [var error, ..] })
+    {
+        <div class="alert alert-danger py-2" role="alert">@error.ErrorMessage</div>
+    }
+    <div class="row g-3">
+        <div class="col-12 col-sm-6">
+            <label asp-for="Numero" class="form-label"></label>
+            <input asp-for="Numero" maxlength="@EditarGeneralesViewModel.MaxNumero" autocomplete="off"
+                   class="form-control @Model.Resalte(InvoiceReadField.InvoiceNumber)" />
+            <partial name="_SeguridadCampo" model="Model.SeguridadBaja(InvoiceReadField.InvoiceNumber)" />
+            <span asp-validation-for="Numero" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control @Model.Resalte(InvoiceReadField.InvoiceDate)" />
+            <partial name="_SeguridadCampo" model="Model.SeguridadBaja(InvoiceReadField.InvoiceDate)" />
+            <span asp-validation-for="Fecha" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Moneda" class="form-label"></label>
+            <select asp-for="Moneda" class="form-select @Model.Resalte(InvoiceReadField.Currency)" asp-items="Model.Monedas">
+                <option value="">Elige una moneda</option>
+            </select>
+            <partial name="_SeguridadCampo" model="Model.SeguridadBaja(InvoiceReadField.Currency)" />
+            <span asp-validation-for="Moneda" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Total" class="form-label"></label>
+            <input asp-for="Total" type="number" step="0.01" min="0" asp-format="{0:0.##}" aria-describedby="ayuda-total"
+                   class="form-control @Model.Resalte(InvoiceReadField.Total)" />
+            <div class="form-text" id="ayuda-total">El impreso en la factura. Corregir renglones no lo cambia.</div>
+            <partial name="_SeguridadCampo" model="Model.SeguridadBaja(InvoiceReadField.Total)" />
+            <span asp-validation-for="Total" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Incoterm" class="form-label"></label>
+            <select asp-for="Incoterm" class="form-select @Model.Resalte(InvoiceReadField.Incoterm)" asp-items="Model.Incoterms">
+                <option value="">Elige un incoterm</option>
+            </select>
+            <partial name="_SeguridadCampo" model="Model.SeguridadBaja(InvoiceReadField.Incoterm)" />
+            <span asp-validation-for="Incoterm" class="invalid-feedback d-block"></span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Guardar datos generales</button>
+        <a class="btn btn-outline-secondary" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+           asp-fragment="datos-generales">Cancelar</a>
+        <span class="small text-body-secondary">Los cinco se necesitan para confirmar la factura.</span>
+    </div>
+</form>

@@ -84,6 +84,12 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
         await context.Countries.Where(c => c.IsActive).OrderBy(c => c.Name)
             .Select(c => new CatalogOptionDto(c.Code, c.Name)).ToListAsync(ct));
 
+    public async Task<InvoiceHeaderOptionsDto> GetHeaderOptionsAsync(CancellationToken ct = default) => new(
+        await context.Currencies.Where(c => c.IsActive).OrderBy(c => c.Code)
+            .Select(c => new CatalogOptionDto(c.Code, c.Name)).ToListAsync(ct),
+        await context.Incoterms.Where(i => i.IsActive).OrderBy(i => i.Code)
+            .Select(i => new CatalogOptionDto(i.Code, i.Description)).ToListAsync(ct));
+
     public async Task<InvoiceProgress> GetProgressAsync(int referenciaId, CancellationToken ct = default)
     {
         var documents = await CountedInvoiceDocuments()

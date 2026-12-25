@@ -55,7 +55,7 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
             invoice.ReadWarnings,
             LowConfidence(invoice.FieldConfidence),
             invoice.IsConfirmed,
-            InvoiceConfirmationRule.MissingFields(invoice.Lines));
+            InvoiceConfirmationRule.MissingFields(invoice));
     }
 
     private static Dictionary<string, decimal> LowConfidence(Dictionary<string, decimal> fieldConfidence) =>

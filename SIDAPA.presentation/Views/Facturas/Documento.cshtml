@@ -27,7 +27,7 @@
     var bajas = f.LowConfidence;
 }
 
-<h1 class="h3 mb-1 text-break">Factura <partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero, bajas, InvoiceReadField.InvoiceNumber)" />
+<h1 class="h3 mb-1 text-break">Factura @(f.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero)
     @if (f.IsConfirmed)
     {
         <span class="badge rounded-pill text-bg-success align-middle fs-6">Confirmada</span>
@@ -35,25 +35,25 @@
 </h1>
 <p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
 
-@* Con un renglón abierto, su formulario pinta estos avisos junto a los campos. *@
-@if (!Model.FormularioAbierto)
-{
-    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
-}
-
+@* Con un formulario abierto, él mismo pinta estos avisos junto a los campos. *@
 @if (Model.Faltantes.Count > 0)
 {
-    <ul class="mb-4">
-        @foreach (var falta in Model.Faltantes)
+    <div class="alert alert-danger" role="alert">
+        @if (ViewData.ModelState[string.Empty] is { Errors: [var error, ..] })
         {
-            var renglonId = f.Lines.First(linea => linea.Number == falta.LineNumber).Id;
-            <li>
-                Renglón @falta.LineNumber: falta @CampoFactura.Etiqueta(falta.Field).ToLowerInvariant().
-                <a asp-action="Documento" asp-route-id="@Model.Documento.DocumentId" asp-route-renglon="@renglonId"
-                   asp-fragment="renglon-@renglonId">Completar<span class="visually-hidden"> el renglón @falta.LineNumber</span></a>
-            </li>
+            <p class="fw-semibold mb-2">@error.ErrorMessage</p>
         }
-    </ul>
+        <ul class="mb-0 ps-3">
+            @foreach (var falta in Model.Faltantes)
+            {
+                <partial name="_FaltantesSeccion" model="falta" />
+            }
+        </ul>
+    </div>
+}
+else if (!Model.FormularioAbierto)
+{
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 }
 
 @if (Model.HayDatosDudosos)
@@ -93,18 +93,36 @@
         }
 
         <div class="row g-4 mb-4">
-            <section class="col-12 col-md-6" aria-labelledby="datos-generales">
+            <section class="col-12 @(Model.GeneralesAbierto ? null : "col-md-6")" aria-labelledby="datos-generales">
                 <h2 class="h5" id="datos-generales">Datos generales</h2>
-                <dl class="row mb-0">
-                    <dt class="col-5">Fecha</dt>
-                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Fecha(f.InvoiceDate), bajas, InvoiceReadField.InvoiceDate)" /></dd>
-                    <dt class="col-5">Moneda</dt>
-                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.CurrencyCode, bajas, InvoiceReadField.Currency)" /></dd>
-                    <dt class="col-5">Incoterm</dt>
-                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.IncotermCode, bajas, InvoiceReadField.Incoterm)" /></dd>
-                    <dt class="col-5">Total</dt>
-                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(f.Total), bajas, InvoiceReadField.Total)" /></dd>
-                </dl>
+                @if (Model.MensajeGenerales is not null)
+                {
+                    <div class="alert alert-success py-2" role="status">@Model.MensajeGenerales</div>
+                }
+                @if (Model.GeneralesAbierto)
+                {
+                    <partial name="_EditarGenerales" for="EdicionGenerales" />
+                }
+                else
+                {
+                    <dl class="row mb-0">
+                        <dt class="col-5">Número</dt>
+                        <dd class="col-7 text-break @Model.SenalGeneral("numero_factura")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.InvoiceNumber, bajas, InvoiceReadField.InvoiceNumber)" /></dd>
+                        <dt class="col-5">Fecha</dt>
+                        <dd class="col-7 @Model.SenalGeneral("fecha_factura")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Fecha(f.InvoiceDate), bajas, InvoiceReadField.InvoiceDate)" /></dd>
+                        <dt class="col-5">Moneda</dt>
+                        <dd class="col-7 @Model.SenalGeneral("clave_moneda")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.CurrencyCode, bajas, InvoiceReadField.Currency)" /></dd>
+                        <dt class="col-5">Incoterm</dt>
+                        <dd class="col-7 @Model.SenalGeneral("incoterm")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.IncotermCode, bajas, InvoiceReadField.Incoterm)" /></dd>
+                        <dt class="col-5">Total</dt>
+                        <dd class="col-7 @Model.SenalGeneral("valor_moneda")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(f.Total), bajas, InvoiceReadField.Total)" /></dd>
+                    </dl>
+                    @if (Model.PuedeEditar)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary mt-2" asp-action="Documento" asp-route-id="@Model.Documento.DocumentId"
+                           asp-route-generales="true" asp-fragment="datos-generales" aria-label="Editar los datos generales">Editar</a>
+                    }
+                }
             </section>
             <section class="col-12 col-md-6" aria-labelledby="proveedor">
                 <h2 class="h5" id="proveedor">Proveedor</h2>
@@ -126,7 +144,8 @@
         {
             <div class="alert alert-success py-2" role="status">@Model.Mensaje</div>
         }
-        <div class="table-responsive">
+        @* position-relative: sin ella, los textos visually-hidden de la tabla ensanchan la página en móvil. *@
+        <div class="table-responsive position-relative">
             <table class="table table-sm table-hover align-middle small">
                 <thead>
                     <tr>
@@ -144,7 +163,7 @@
                     @foreach (var renglon in f.Lines)
                     {
                         <partial name="_RenglonFactura" model="Model.Fila(renglon)" />
-                        @if (Model.FormularioAbierto && renglon.Id == Model.Renglon)
+                        @if (Model.RenglonAbierto && renglon.Id == Model.Renglon)
                         {
                             <partial name="_EditarRenglon" for="Edicion" />
                         }

@@ -21,6 +21,16 @@ public static class InvoiceReadField
     public const string Amount = "amount";
     public const string OriginCountry = "origin_country";
 
+    // Columna de ope_factura (InvoiceChangeRule) y su clave del lector.
+    public static readonly IReadOnlyDictionary<string, string> ByHeaderColumn = new Dictionary<string, string>
+    {
+        ["numero_factura"] = InvoiceNumber,
+        ["fecha_factura"] = InvoiceDate,
+        ["clave_moneda"] = Currency,
+        ["incoterm"] = Incoterm,
+        ["valor_moneda"] = Total
+    };
+
     // Columna de ope_renglon_factura (InvoiceChangeRule) y su clave del lector; el peso no se lee.
     public static readonly IReadOnlyDictionary<string, string> ByLineColumn = new Dictionary<string, string>
     {

@@ -10,7 +10,7 @@ using SIDAPA.domain.Rules.CustomDeclaration;
 namespace SIDAPA.presentation.Models.CustomDeclaration.Invoices;
 
 /// <summary>
-/// Factura leída (HU-06, HU-07). La enlazan los POST que corrigen un renglón y confirman la factura; el resto lo llena
+/// Factura leída (HU-06, HU-07). La enlazan los POST que corrigen y confirman la factura; el resto lo llena
 /// <see cref="Completar"/>, para que <c>DomainExceptionFilter</c> pueda volver a pintarla con lo que se escribió.
 /// </summary>
 public class FacturaLeidaViewModel
@@ -21,38 +21,66 @@ public class FacturaLeidaViewModel
     /// <summary>Renglón con el formulario abierto.</summary>
     public int? Renglon { get; set; }
 
+    /// <summary>Con el formulario de los datos generales abierto; si también viene un renglón, gana el renglón.</summary>
+    public bool Generales { get; set; }
+
     public EditarRenglonViewModel? Edicion { get; set; }
+    public EditarGeneralesViewModel? EdicionGenerales { get; set; }
 
     [BindNever, ValidateNever] public InvoiceDocumentDto Documento { get; private set; } = null!;
     [BindNever, ValidateNever] public InvoiceDetailDto? Factura { get; private set; }
     [BindNever, ValidateNever] public bool PuedeEditar { get; private set; }
-    [BindNever, ValidateNever] public bool FormularioAbierto { get; private set; }
+    [BindNever, ValidateNever] public bool RenglonAbierto { get; private set; }
+    [BindNever, ValidateNever] public bool GeneralesAbierto { get; private set; }
     [BindNever, ValidateNever] public bool SenalarFaltantes { get; set; }
     [BindNever, ValidateNever] public string? Mensaje { get; set; }
+    [BindNever, ValidateNever] public string? MensajeGenerales { get; set; }
+
+    public bool FormularioAbierto => RenglonAbierto || GeneralesAbierto;
 
     /// <param name="puedeCapturar">El usuario tiene la política Capture; que no esté confirmada se revisa aquí.</param>
-    public FacturaLeidaViewModel Completar(ReadInvoiceDto dto, bool puedeCapturar, InvoiceLineOptionsDto? opciones)
+    public FacturaLeidaViewModel Completar(ReadInvoiceDto dto, bool puedeCapturar, InvoiceLineOptionsDto? opcionesRenglon,
+        InvoiceHeaderOptionsDto? opcionesGenerales)
     {
         Documento = dto.Document;
         Factura = dto.Invoice;
         PuedeEditar = puedeCapturar && Factura is { IsConfirmed: false };
+        if (!PuedeEditar)
+            return this;
 
-        var linea = PuedeEditar ? Factura!.Lines.FirstOrDefault(line => line.Id == Renglon) : null;
-        FormularioAbierto = linea is not null && opciones is not null;
-        if (FormularioAbierto)
+        var linea = Factura!.Lines.FirstOrDefault(line => line.Id == Renglon);
+        RenglonAbierto = linea is not null && opcionesRenglon is not null;
+        GeneralesAbierto = !RenglonAbierto && opcionesGenerales is not null;
+        if (RenglonAbierto)
         {
             Edicion ??= EditarRenglonViewModel.Desde(linea!);
-            Edicion.Completar(Documento.DocumentId, linea!, opciones!);
+            Edicion.Completar(Documento.DocumentId, linea!, opcionesRenglon!);
+        }
+        else if (GeneralesAbierto)
+        {
+            EdicionGenerales ??= EditarGeneralesViewModel.Desde(Factura);
+            EdicionGenerales.Completar(Documento.DocumentId, Factura, opcionesGenerales!);
         }
 
         return this;
     }
 
-    public IReadOnlyList<MissingLineField> Faltantes => SenalarFaltantes ? Factura?.MissingFields ?? [] : [];
+    // Sin PuedeEditar no se señala nada: ya no habría cómo completarlo.
+    private IReadOnlyList<MissingInvoiceField> Senalados => SenalarFaltantes && PuedeEditar ? Factura?.MissingFields ?? [] : [];
+
+    [ValidateNever]
+    public IReadOnlyList<FaltantesSeccionViewModel> Faltantes => Senalados
+        .GroupBy(falta => falta.LineNumber)
+        .Select(grupo => FaltantesSeccionViewModel.De(grupo.Key, grupo, Documento.DocumentId,
+            Factura!.Lines.FirstOrDefault(linea => linea.Number == grupo.Key)?.Id))
+        .ToList();
+
+    public string? SenalGeneral(string columna) =>
+        Senalados.Contains(new MissingInvoiceField(null, columna)) ? "bg-danger-subtle text-danger-emphasis rounded" : null;
 
     public RenglonFacturaViewModel Fila(InvoiceDetailLineDto linea) => new(linea, Documento.DocumentId, PuedeEditar,
-        FormularioAbierto && linea.Id == Renglon,
-        Faltantes.Where(falta => falta.LineNumber == linea.Number).Select(falta => falta.Field).ToHashSet());
+        RenglonAbierto && linea.Id == Renglon,
+        Senalados.Where(falta => falta.LineNumber == linea.Number).Select(falta => falta.Field).ToHashSet());
 
     public bool Coincide => Factura?.Difference == 0m;
 
@@ -73,6 +101,9 @@ public class FacturaLeidaViewModel
         var suma = resultado.LinesTotal is null ? "." : $" y los renglones suman {Importe(resultado.LinesTotal)}.";
         return $"Renglón {resultado.Number} guardado: su importe es {Importe(resultado.Amount)}{suma}";
     }
+
+    public static string MensajeGuardados(int cambios) =>
+        cambios == 0 ? "Los datos generales no tenían cambios." : "Datos generales guardados.";
 
     public static string MensajeConfirmada(ReferenciaStatusEnum? estatus) =>
         estatus == ReferenciaStatusEnum.FACTURA_CONFIRMADA

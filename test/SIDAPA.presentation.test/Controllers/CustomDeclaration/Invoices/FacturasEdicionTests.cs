@@ -16,7 +16,7 @@ using SIDAPA.presentation.Security;
 
 namespace SIDAPA.presentation.test.Controllers.CustomDeclaration.Invoices;
 
-/// <summary>Pruebas de <see cref="FacturasController"/>: corregir renglones y confirmar la factura (HU-07 / SCRUM-78).</summary>
+/// <summary>Pruebas de <see cref="FacturasController"/>: corregir y confirmar la factura (HU-07 / SCRUM-78, SCRUM-80).</summary>
 public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
 {
     private const int DocumentId = 31;
@@ -26,6 +26,8 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
     private const string FormularioUrl = "/Facturas/Documento/31?renglon=5";
     private const string EditarUrl = "/Facturas/EditarRenglon/31?renglon=5";
     private const string ConfirmarUrl = "/Facturas/Confirmar/31";
+    private const string GeneralesUrl = "/Facturas/Documento/31?generales=true";
+    private const string EditarGeneralesUrl = "/Facturas/EditarGenerales/31";
 
     private readonly SidapaWebFactory _factory;
     private readonly WebApplicationFactory<Program> _app;
@@ -40,6 +42,8 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
         _notificaciones.GetRecentAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns([]);
         _edicion.GetLineOptionsAsync(Arg.Any<CancellationToken>()).Returns(new InvoiceLineOptionsDto(
             [new CatalogOptionDto("6", "Pieza"), new CatalogOptionDto("1", "Kilo")], [new CatalogOptionDto("FRA", "Francia")]));
+        _edicion.GetHeaderOptionsAsync(Arg.Any<CancellationToken>()).Returns(new InvoiceHeaderOptionsDto(
+            [new CatalogOptionDto("MXP", "Peso"), new CatalogOptionDto("USD", "Dólar")], [new CatalogOptionDto("FOB", "Franco a bordo.")]));
         GivenInvoice(Invoice());
         _app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
         {
@@ -57,6 +61,8 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
     [Theory]
     [InlineData(EditarUrl, RolesEnum.GLOSADOR)]
     [InlineData(EditarUrl, RolesEnum.CLIENTE)]
+    [InlineData(EditarGeneralesUrl, RolesEnum.GLOSADOR)]
+    [InlineData(EditarGeneralesUrl, RolesEnum.CLIENTE)]
     [InlineData(ConfirmarUrl, RolesEnum.GLOSADOR)]
     [InlineData(ConfirmarUrl, RolesEnum.CLIENTE)]
     public async Task Post_RolSinPermisoDeCaptura_RedirigeAAccesoDenegado(string url, RolesEnum role)
@@ -164,9 +170,7 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
     [Fact]
     public async Task Confirmar_FaltaUnObligatorio_SenalaCualYLigaASuEdicion()
     {
-        GivenInvoice(Invoice() with { MissingFields = [new MissingLineField(1, "clave_unidad")] });
-        _edicion.ConfirmAsync(DocumentId, UserId, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new InvoiceIncompleteException("falta 1 dato obligatorio"));
+        GivenIncomplete(new MissingInvoiceField(1, "clave_unidad"));
 
         var html = await PostHtmlAsync(DocumentoUrl, ConfirmarUrl, []);
 
@@ -174,6 +178,117 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
         html.ShouldContain("Renglón 1: falta unidad.");
         html.ShouldContain("href=\"/Facturas/Documento/31?renglon=5#renglon-5\"");
         Regex.Matches(html, "table-danger").Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Confirmar_FaltanDatosGeneralesYDeUnRenglon_LosJuntaPorSeccion()
+    {
+        GivenIncomplete(new MissingInvoiceField(null, "clave_moneda"), new MissingInvoiceField(null, "incoterm"),
+            new MissingInvoiceField(1, "cantidad"), new MissingInvoiceField(1, "clave_unidad"), new MissingInvoiceField(1, "precio_unitario"));
+
+        var html = await PostHtmlAsync(DocumentoUrl, ConfirmarUrl, []);
+
+        html.ShouldContain("Datos generales: faltan moneda e incoterm.");
+        html.ShouldContain("Renglón 1: faltan cantidad, unidad y precio unitario.");
+        html.ShouldContain("href=\"/Facturas/Documento/31?generales=true#datos-generales\"");
+        Regex.Matches(html, "bg-danger-subtle").Count.ShouldBe(2);
+        Regex.Matches(html, "table-danger").Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Documento_FaltanObligatoriosPeroNoSeHaConfirmado_NoLosSenala()
+    {
+        GivenIncomplete(new MissingInvoiceField(null, "clave_moneda"));
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldNotContain("bg-danger-subtle");
+        html.ShouldNotContain("Datos generales: falta");
+        html.ShouldContain("Confirmar factura");
+    }
+
+    [Fact]
+    public async Task Confirmar_OtroLaConfirmoAntes_LoDiceSinPedirDatos()
+    {
+        var pagina = Invoice();
+        GivenInvoice(pagina);
+        var post = PostAsync(DocumentoUrl, ConfirmarUrl, [], antesDelPost: () =>
+        {
+            GivenInvoice(pagina with { IsConfirmed = true, MissingFields = [new MissingInvoiceField(null, "clave_moneda")] });
+            _edicion.ConfirmAsync(DocumentId, UserId, Arg.Any<CancellationToken>()).ThrowsAsync(new InvoiceAlreadyConfirmedException());
+        });
+
+        var html = await ReadHtmlAsync(await post);
+
+        html.ShouldContain("La factura ya está confirmada");
+        html.ShouldNotContain("Completar");
+    }
+
+    [Fact]
+    public async Task Documento_GeneralesAbierto_TraeLoLeidoYLosDudososEnAmarillo()
+    {
+        GivenInvoice(Invoice() with { LowConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Total] = 70m } });
+
+        var html = await HtmlAsync(GeneralesUrl);
+
+        Input(html, "EdicionGenerales.Numero").ShouldContain("value=\"F-1\"");
+        Input(html, "EdicionGenerales.Fecha").ShouldContain("value=\"2026-02-12\"");
+        Input(html, "EdicionGenerales.Total").ShouldContain("value=\"1255\"");
+        Input(html, "EdicionGenerales.Total").ShouldContain("bg-warning-subtle");
+        Input(html, "EdicionGenerales.Numero").ShouldNotContain("bg-warning-subtle");
+        html.ShouldContain("<option selected=\"selected\" value=\"USD\">USD: Dólar</option>");
+        html.ShouldContain("<option selected=\"selected\" value=\"FOB\">FOB: Franco a bordo</option>");
+        html.ShouldNotContain("Confirmar factura</button>");   // primero se guarda o se cancela
+    }
+
+    [Fact]
+    public async Task Documento_GeneralesGlosador_NoAbreElFormularioAunqueLoPidaEnLaUrl()
+    {
+        var html = await HtmlAsync(GeneralesUrl, RolesEnum.GLOSADOR);
+
+        html.ShouldNotContain("Guardar datos generales");
+        html.ShouldNotContain("generales=true");
+    }
+
+    [Fact]
+    public async Task EditarGenerales_Valido_GuardaYRegresaALosDatosGenerales()
+    {
+        _edicion.UpdateHeaderAsync(Arg.Any<UpdateInvoiceHeaderDto>(), UserId, Arg.Any<CancellationToken>()).Returns(2);
+
+        var response = await PostAsync(GeneralesUrl, EditarGeneralesUrl, Generales(moneda: "MXP", total: "1250.55"));
+
+        response.Headers.Location.ShouldNotBeNull().ToString().ShouldBe(DocumentoUrl + "#datos-generales");
+        await _edicion.Received(1).UpdateHeaderAsync(
+            new UpdateInvoiceHeaderDto(DocumentId, "F-1", new DateOnly(2026, 2, 12), "MXP", "FOB", 1250.55m), UserId, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task EditarGenerales_DatosVacios_SeGuardanParaCompletarlosDespues()
+    {
+        await PostAsync(GeneralesUrl, EditarGeneralesUrl, Generales(moneda: "", total: ""));
+
+        await _edicion.Received(1).UpdateHeaderAsync(
+            new UpdateInvoiceHeaderDto(DocumentId, "F-1", new DateOnly(2026, 2, 12), null, "FOB", null), UserId, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task EditarGenerales_ElServicioLoRechaza_MuestraElMotivoYConservaLoEscrito()
+    {
+        _edicion.UpdateHeaderAsync(Arg.Any<UpdateInvoiceHeaderDto>(), UserId, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvalidInvoiceHeaderException("El total acepta hasta 2 decimales."));
+
+        var html = await PostHtmlAsync(GeneralesUrl, EditarGeneralesUrl, Generales(total: "10.125"));
+
+        html.ShouldContain("El total acepta hasta 2 decimales.");
+        Input(html, "EdicionGenerales.Total").ShouldContain("value=\"10.125\"");
+    }
+
+    [Fact]
+    public async Task EditarGenerales_SinFormulario_Regresa400()
+    {
+        var response = await PostAsync(GeneralesUrl, EditarGeneralesUrl, []);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
     [Fact]
@@ -197,6 +312,23 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
         ["Edicion.Peso"] = "2.25",
         ["__Invariant"] = "Edicion.Cantidad"
     };
+
+    private static Dictionary<string, string> Generales(string moneda = "USD", string total = "1255") => new()
+    {
+        ["EdicionGenerales.Numero"] = "F-1",
+        ["EdicionGenerales.Fecha"] = "2026-02-12",
+        ["EdicionGenerales.Moneda"] = moneda,
+        ["EdicionGenerales.Incoterm"] = "FOB",
+        ["EdicionGenerales.Total"] = total,
+        ["__Invariant"] = "EdicionGenerales.Total"
+    };
+
+    private void GivenIncomplete(params MissingInvoiceField[] missing)
+    {
+        GivenInvoice(Invoice() with { MissingFields = missing });
+        _edicion.ConfirmAsync(DocumentId, UserId, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvoiceIncompleteException(missing.Length == 1 ? "falta 1 dato obligatorio" : $"faltan {missing.Length} datos obligatorios"));
+    }
 
     private void GivenInvoice(InvoiceDetailDto invoice) =>
         _facturas.GetByDocumentAsync(DocumentId, Arg.Any<CancellationToken>())
@@ -223,7 +355,8 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
         await ReadHtmlAsync(await PostAsync(getUrl, postUrl, campos));
 
     // GET + POST: el POST lleva el token del formulario y la cookie de antiforgery de ese GET.
-    private async Task<HttpResponseMessage> PostAsync(string getUrl, string postUrl, Dictionary<string, string> campos)
+    private async Task<HttpResponseMessage> PostAsync(string getUrl, string postUrl, Dictionary<string, string> campos,
+        Action? antesDelPost = null)
     {
         var client = Client();
         var session = Session(RolesEnum.CAPTURADOR);
@@ -239,6 +372,7 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
             Content = new FormUrlEncodedContent(campos.Prepend(new("__RequestVerificationToken", token)))
         };
         post.Headers.Add("Cookie", $"{session}; {antiforgery}");
+        antesDelPost?.Invoke();
         return await client.SendAsync(post, _ct);
     }
 

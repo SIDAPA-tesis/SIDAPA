@@ -75,6 +75,22 @@ public class InvoiceQueryServiceTests
     }
 
     [Fact]
+    public async Task GetByDocumentAsync_ObligatoriosVacios_LosRegresaParaSenalarlosEnPantalla()
+    {
+        var read = Invoice();
+        (read.InvoiceNumber, read.InvoiceDate, read.IncotermCode) = ("F-1", new DateOnly(2026, 2, 12), "FOB");
+        foreach (var line in read.Lines)
+            (line.Quantity, line.UnitCode, line.UnitPrice) = (1m, "6", line.Amount);
+        read.Lines.Single(line => line.Id == 2).UnitCode = null;
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(read);
+
+        var invoice = (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldNotBeNull().Invoice.ShouldNotBeNull();
+
+        invoice.MissingFields.ShouldBe([new MissingInvoiceField(null, "clave_moneda"), new MissingInvoiceField(2, "clave_unidad")]);
+    }
+
+    [Fact]
     public async Task GetAccuracyAsync_UnaLeidaYOtraNo_SoloMideLaLeida()
     {
         const string unread = "prueba-sin-leer.xml";
