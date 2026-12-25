@@ -42,7 +42,7 @@ Propuestos (la tarea no detalla la plantilla):
 | `SIDAPA.presentation/Views/CargaFacturas/Subir.cshtml` | cambia | Ofrece la plantilla al Capturador |
 | `SIDAPA.presentation/Views/Avisos/Nuevo.cshtml` | cambia | Ofrece la plantilla al Cliente |
 | `test/SIDAPA.presentation.test/Views/PlantillaLayoutTests.cs` | nuevo | Quién la ve, que se descarga y qué trae |
-| `docs/carga-layout-excel.md`, `docs/permisos-por-rol.md` | cambia | De dónde se baja y cómo se cambia |
+| `CLAUDE.md`, `docs/carga-layout-excel.md`, `docs/permisos-por-rol.md` | cambia | De dónde se baja y cómo se cambia |
 | `.claude/skills/sidapa-{tarea,backend}/` | nuevo | Pedido aparte del usuario: entran con esta rama, en su propio commit |
 
 ## Pasos
@@ -50,8 +50,7 @@ Propuestos (la tarea no detalla la plantilla):
 Cada paso es un commit que compila.
 
 - [x] Traer a la rama el commit de las skills `sidapa-tarea` y `sidapa-backend`
-- [ ] La plantilla y su descarga en las dos pantallas, con pruebas
-- [ ] Aceptación con el archivo y el lector reales, y documentación
+- [x] La plantilla y su descarga en las dos pantallas, con pruebas, aceptación y documentación
 
 ## Choques y dependencias con otras tareas
 
