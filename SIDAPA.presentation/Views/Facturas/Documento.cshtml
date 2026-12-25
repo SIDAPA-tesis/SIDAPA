@@ -51,7 +51,7 @@
         </ul>
     </div>
 }
-else if (!Model.FormularioAbierto)
+else if (!Model.FormularioAbierto && !ViewData.ModelState.IsValid)
 {
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 }

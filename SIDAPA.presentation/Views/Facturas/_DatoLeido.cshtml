@@ -3,8 +3,9 @@
 @if (Model.SeguridadBaja is { } seguridad)
 {
     var porcentaje = seguridad.ToString("0.#", CultureInfo.InvariantCulture);
-    @* <mark> ya es amarillo en Bootstrap; el texto oculto evita que el aviso dependa solo del color. *@
-    <mark class="rounded px-1" title="Seguridad de lectura: @porcentaje %">@Model.Texto<span class="visually-hidden"> (baja seguridad de lectura: @porcentaje %)</span></mark>
+    @* <mark> ya es amarillo en Bootstrap; el texto oculto evita que el aviso dependa solo del color. Va fuera de <mark>:
+       adentro, si el dato ocupa todo el ancho, su relleno amarillo salta al renglón siguiente. *@
+    <mark class="rounded px-1" title="Seguridad de lectura: @porcentaje %">@Model.Texto</mark><span class="visually-hidden"> (baja seguridad de lectura: @porcentaje %)</span>
 }
 else
 {
