@@ -12,5 +12,7 @@ public record InvoiceReadResultDto(
     SupplierDto? Supplier,
     decimal? Total,
     IReadOnlyList<InvoiceLineDto> Lines,
-    IReadOnlyList<string> Warnings  // avisos del lector: "no se encontró el incoterm", etc.
+    IReadOnlyList<string> Warnings, // avisos del lector: "no se encontró el incoterm", etc.
+    // % de seguridad por dato (claves del lector, p. ej. "incoterm", "supplier.name"); sin entrada = no se encontró.
+    IReadOnlyDictionary<string, decimal>? FieldConfidence = null
 );

@@ -1,5 +1,6 @@
 namespace SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 
+/// <param name="LowConfidence">Solo los datos leídos con baja seguridad (HU-07), con su %; claves de InvoiceReadField.</param>
 public record InvoiceDetailLineDto(
     int Number,
     string? PartNumber,
@@ -8,4 +9,5 @@ public record InvoiceDetailLineDto(
     string? UnitCode,
     decimal? UnitPrice,
     decimal? Amount,
-    string? OriginCountryCode);
+    string? OriginCountryCode,
+    IReadOnlyDictionary<string, decimal>? LowConfidence = null);

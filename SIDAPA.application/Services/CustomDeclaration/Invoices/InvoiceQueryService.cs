@@ -35,7 +35,7 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
         var lines = invoice.Lines
             .OrderBy(line => line.Id)
             .Select((line, index) => new InvoiceDetailLineDto(index + 1, line.PartNumber, line.Description, line.Quantity,
-                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode))
+                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode, LowConfidence(line.FieldConfidence)))
             .ToList();
         var linesTotal = InvoiceTotalRule.LinesTotal(lines.Select(line => line.Amount));
 
@@ -52,6 +52,12 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
             lines,
             linesTotal,
             InvoiceTotalRule.Difference(invoice.ValueInCurrency, linesTotal),
-            invoice.ReadWarnings);
+            invoice.ReadWarnings,
+            LowConfidence(invoice.FieldConfidence));
     }
+
+    private static Dictionary<string, decimal> LowConfidence(Dictionary<string, decimal> fieldConfidence) =>
+        fieldConfidence
+            .Where(pair => InvoiceReadingRule.IsLowConfidence(pair.Value))
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
 }

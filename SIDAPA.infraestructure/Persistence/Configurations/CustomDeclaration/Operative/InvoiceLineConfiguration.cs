@@ -23,6 +23,7 @@ public class InvoiceLineConfiguration : IEntityTypeConfiguration<InvoiceLineEnti
         builder.Property(x => x.Amount).HasColumnName("importe").HasPrecision(16, 2);
         builder.Property(x => x.OriginCountryCode).HasColumnName("clave_pais_origen").HasMaxLength(3).IsFixedLength();
         builder.Property(x => x.Confidence).HasColumnName("confianza").HasPrecision(5, 2);
+        builder.Property(x => x.FieldConfidence).HasFieldConfidenceColumn();
         builder.Property(x => x.ProductId).HasColumnName("id_producto");
 
         builder.HasOne(x => x.Invoice)

@@ -1,0 +1,4 @@
+/* Factura original junto a los datos leídos (HU-07): alta suficiente para leerla sin salir de la página. */
+.factura-original {
+    height: clamp(25rem, 80vh, 60rem);
+}

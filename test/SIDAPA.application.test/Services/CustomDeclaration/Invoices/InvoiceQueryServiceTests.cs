@@ -2,6 +2,7 @@ using SIDAPA.application.DTOs.CustomDeclaration.Invoices;
 using SIDAPA.application.Interface.CustomDeclaration.Invoices;
 using SIDAPA.application.Services.CustomDeclaration.Invoices;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
+using SIDAPA.domain.Rules.CustomDeclaration;
 
 namespace SIDAPA.application.test.Services.CustomDeclaration.Invoices;
 
@@ -46,6 +47,31 @@ public class InvoiceQueryServiceTests
 
         invoice.Lines.Select(line => (line.Number, line.PartNumber)).ShouldBe([(1, "P-1"), (2, "P-2")]);
         (invoice.LinesTotal, invoice.Difference).ShouldBe((3_184_137.51m, 10.00m));
+    }
+
+    [Fact]
+    public async Task GetByDocumentAsync_SeguridadPorDato_SoloRegresaLaQueQuedaBajoElUmbral()
+    {
+        var read = Invoice();
+        read.FieldConfidence = new Dictionary<string, decimal>
+        {
+            [InvoiceReadField.Incoterm] = 84.99m,   // umbral - 0.01
+            [InvoiceReadField.Currency] = 85m,      // en el umbral no se resalta
+            [InvoiceReadField.Total] = 100m
+        };
+        read.Lines.Single(line => line.Id == 1).FieldConfidence = new Dictionary<string, decimal>
+        {
+            [InvoiceReadField.UnitPrice] = 62m,
+            [InvoiceReadField.Amount] = 99m
+        };
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(read);
+
+        var invoice = (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldNotBeNull().Invoice.ShouldNotBeNull();
+
+        invoice.LowConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 84.99m });
+        invoice.Lines[0].LowConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62m });
+        invoice.Lines[1].LowConfidence.ShouldNotBeNull().ShouldBeEmpty();
     }
 
     [Fact]

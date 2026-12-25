@@ -170,6 +170,52 @@ public class InvoiceReadingServiceTests
     }
 
     [Fact]
+    public async Task ReadAsync_SeguridadPorDato_SeGuardaEnLaFacturaYEnCadaRenglon()
+    {
+        var reading = Sisley(lineCount: 1);
+        ReaderReturns(reading with
+        {
+            FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 70m, [InvoiceReadField.Total] = 100m },
+            Lines = [reading.Lines[0] with { FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62m } }]
+        });
+
+        await _service.ReadAsync(Document, _ct);
+
+        Saved().FieldConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 70m, [InvoiceReadField.Total] = 100m });
+        Saved().Lines.Single().FieldConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62m });
+    }
+
+    [Fact]
+    public async Task ReadAsync_SeguridadFueraDe0A100_SeDescarta()
+    {
+        ReaderReturns(Sisley(lineCount: 1) with
+        {
+            FieldConfidence = new Dictionary<string, decimal>
+            {
+                [InvoiceReadField.Incoterm] = -0.01m,
+                [InvoiceReadField.Currency] = 100.01m,
+                [InvoiceReadField.Total] = 0m,
+                [InvoiceReadField.InvoiceDate] = 100m
+            }
+        });
+
+        await _service.ReadAsync(Document, _ct);
+
+        Saved().FieldConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.Total] = 0m, [InvoiceReadField.InvoiceDate] = 100m });
+    }
+
+    [Fact]
+    public async Task ReadAsync_LectorSinSeguridadPorDato_GuardaDiccionariosVacios()
+    {
+        ReaderReturns(Sisley(lineCount: 1));
+
+        await _service.ReadAsync(Document, _ct);
+
+        Saved().FieldConfidence.ShouldBeEmpty();
+        Saved().Lines.Single().FieldConfidence.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task ReadAsync_ElLectorFalla_NoGuardaNada()
     {
         _reader.ReadInvoiceAsync(Arg.Any<Stream>(), FileName, Arg.Any<CancellationToken>())

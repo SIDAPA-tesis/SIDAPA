@@ -6,6 +6,10 @@
     ViewData["ClasePagina"] = "page-content--ancha";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/vistas/facturas.css" asp-append-version="true" />
+}
+
 <a class="btn btn-sm btn-link px-0 mb-2" asp-controller="Expedientes" asp-action="Detalle"
    asp-route-id="@Model.Documento.ReferenciaId">Volver al expediente @Model.Documento.ReferenciaNumber</a>
 
@@ -19,89 +23,118 @@
     return;
 }
 
-<h1 class="h3 mb-1 text-break">Factura @(f.InvoiceNumber ?? "sin número")</h1>
-<p class="text-body-secondary mb-4 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
+@{
+    var bajas = f.LowConfidence;
+}
 
-@if (f.Warnings.Count > 0)
+<h1 class="h3 mb-1 text-break">Factura <partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero, bajas, InvoiceReadField.InvoiceNumber)" /></h1>
+<p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
+
+@if (Model.HayDatosDudosos)
 {
-    <div class="alert alert-warning" role="status">
-        <h2 class="h6">Revisa estos datos</h2>
-        <ul class="mb-0 ps-3">
-            @foreach (var aviso in f.Warnings)
-            {
-                <li>@aviso</li>
-            }
-        </ul>
-    </div>
+    <p class="mb-4" role="status">
+        <mark class="rounded px-1">En amarillo</mark>: datos leídos con seguridad menor a @FacturaLeidaViewModel.Umbral.ToString("0.#", CultureInfo.InvariantCulture) %.
+        Revísalos contra la factura original.
+    </p>
 }
 
 <div class="row g-4 mb-4">
-    <section class="col-12 col-lg-5" aria-labelledby="datos-generales">
-        <h2 class="h5" id="datos-generales">Datos generales</h2>
-        <dl class="row mb-0">
-            <dt class="col-5">Fecha</dt>
-            <dd class="col-7">@(f.InvoiceDate?.Texto() ?? "No encontrado")</dd>
-            <dt class="col-5">Moneda</dt>
-            <dd class="col-7">@(f.CurrencyCode ?? "No encontrado")</dd>
-            <dt class="col-5">Incoterm</dt>
-            <dd class="col-7">@(f.IncotermCode ?? "No encontrado")</dd>
-            <dt class="col-5">Total</dt>
-            <dd class="col-7">@FacturaLeidaViewModel.Importe(f.Total)</dd>
-        </dl>
+    <section class="col-12 col-xl-5" aria-labelledby="factura-original">
+        <h2 class="h5" id="factura-original">Factura original</h2>
+        @if (Model.TieneVistaPrevia)
+        {
+            <iframe class="factura-original d-block w-100 border rounded" src="@Url.Action("Archivo", "Expedientes", new { id = Model.Documento.DocumentId })"
+                    title="Factura original: @Model.Documento.FileName" loading="lazy"></iframe>
+        }
+        else
+        {
+            <p class="text-body-secondary">Este archivo no tiene vista previa.</p>
+        }
     </section>
-    <section class="col-12 col-lg-7" aria-labelledby="proveedor">
-        <h2 class="h5" id="proveedor">Proveedor</h2>
-        <dl class="row mb-0">
-            <dt class="col-5">Nombre</dt>
-            <dd class="col-7 text-break">@(f.Supplier?.Name ?? "No encontrado")</dd>
-            <dt class="col-5">Identificación fiscal</dt>
-            <dd class="col-7 text-break">@(f.Supplier?.TaxId ?? "No encontrado")</dd>
-            <dt class="col-5">Domicilio</dt>
-            <dd class="col-7 text-break">@(f.Supplier?.Address ?? "No encontrado")</dd>
-            <dt class="col-5">País</dt>
-            <dd class="col-7">@(f.Supplier?.CountryCode ?? "No encontrado")</dd>
-        </dl>
-    </section>
-</div>
 
-<h2 class="h5">Renglones (@f.Lines.Count)</h2>
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
-        <thead>
-            <tr>
-                <th scope="col" class="text-end">Núm.</th>
-                <th scope="col">Número de parte</th>
-                <th scope="col">Descripción</th>
-                <th scope="col" class="text-end">Cantidad</th>
-                <th scope="col">Unidad</th>
-                <th scope="col">País de origen</th>
-                <th scope="col" class="text-end">Precio unitario</th>
-                <th scope="col" class="text-end">Importe</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var renglon in f.Lines)
-            {
-                <partial name="_RenglonFactura" model="renglon" />
-            }
-        </tbody>
-        <tfoot class="table-group-divider">
-            <tr>
-                <th scope="row" colspan="7" class="text-end fw-normal">Suma de los renglones</th>
-                <td class="text-end text-nowrap">@(f.LinesTotal is null ? "Incompleta" : FacturaLeidaViewModel.Importe(f.LinesTotal))</td>
-            </tr>
-            <tr>
-                <th scope="row" colspan="7" class="text-end fw-normal">Total de la factura</th>
-                <td class="text-end text-nowrap">@FacturaLeidaViewModel.Importe(f.Total)</td>
-            </tr>
-            <tr class="@(f.Difference is null ? "table-secondary" : Model.Coincide ? "table-success" : "table-warning")">
-                <th scope="row" colspan="7" class="text-end">
-                    @(f.Difference is null ? "No se pudo comparar: falta un importe o el total" : Model.Coincide ? "La suma coincide con el total" : "Diferencia")
-                </th>
-                <td class="text-end text-nowrap fw-bold">@(f.Difference is null ? null : FacturaLeidaViewModel.Importe(f.Difference))</td>
-            </tr>
-        </tfoot>
-    </table>
+    <div class="col-12 col-xl-7">
+        @if (f.Warnings.Count > 0)
+        {
+            <div class="alert alert-warning" role="status">
+                <h2 class="h6">Revisa estos datos</h2>
+                <ul class="mb-0 ps-3">
+                    @foreach (var aviso in f.Warnings)
+                    {
+                        <li>@aviso</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="row g-4 mb-4">
+            <section class="col-12 col-md-6" aria-labelledby="datos-generales">
+                <h2 class="h5" id="datos-generales">Datos generales</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Fecha</dt>
+                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Fecha(f.InvoiceDate), bajas, InvoiceReadField.InvoiceDate)" /></dd>
+                    <dt class="col-5">Moneda</dt>
+                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.CurrencyCode, bajas, InvoiceReadField.Currency)" /></dd>
+                    <dt class="col-5">Incoterm</dt>
+                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.IncotermCode, bajas, InvoiceReadField.Incoterm)" /></dd>
+                    <dt class="col-5">Total</dt>
+                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(f.Total), bajas, InvoiceReadField.Total)" /></dd>
+                </dl>
+            </section>
+            <section class="col-12 col-md-6" aria-labelledby="proveedor">
+                <h2 class="h5" id="proveedor">Proveedor</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Nombre</dt>
+                    <dd class="col-7 text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.Supplier?.Name, bajas, InvoiceReadField.SupplierName)" /></dd>
+                    <dt class="col-5">Identificación fiscal</dt>
+                    <dd class="col-7 text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.Supplier?.TaxId, bajas, InvoiceReadField.SupplierTaxId)" /></dd>
+                    <dt class="col-5">Domicilio</dt>
+                    <dd class="col-7 text-break"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.Supplier?.Address, bajas, InvoiceReadField.SupplierAddress)" /></dd>
+                    <dt class="col-5">País</dt>
+                    <dd class="col-7"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(f.Supplier?.CountryCode, bajas, InvoiceReadField.SupplierCountry)" /></dd>
+                </dl>
+            </section>
+        </div>
+
+        <h2 class="h5">Renglones (@f.Lines.Count)</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col" class="text-end">Núm.</th>
+                        <th scope="col">Número de parte</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="text-end">Cantidad</th>
+                        <th scope="col">Unidad</th>
+                        <th scope="col">País de origen</th>
+                        <th scope="col" class="text-end">Precio unitario</th>
+                        <th scope="col" class="text-end">Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var renglon in f.Lines)
+                    {
+                        <partial name="_RenglonFactura" model="renglon" />
+                    }
+                </tbody>
+                <tfoot class="table-group-divider">
+                    <tr>
+                        <th scope="row" colspan="7" class="text-end fw-normal">Suma de los renglones</th>
+                        <td class="text-end text-nowrap">@(f.LinesTotal is null ? "Incompleta" : FacturaLeidaViewModel.Importe(f.LinesTotal))</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" colspan="7" class="text-end fw-normal">Total de la factura</th>
+                        <td class="text-end text-nowrap">@FacturaLeidaViewModel.Importe(f.Total)</td>
+                    </tr>
+                    <tr class="@(f.Difference is null ? "table-secondary" : Model.Coincide ? "table-success" : "table-warning")">
+                        <th scope="row" colspan="7" class="text-end">
+                            @(f.Difference is null ? "No se pudo comparar: falta un importe o el total" : Model.Coincide ? "La suma coincide con el total" : "Diferencia")
+                        </th>
+                        <td class="text-end text-nowrap fw-bold">@(f.Difference is null ? null : FacturaLeidaViewModel.Importe(f.Difference))</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
 
 <a asp-action="Precision">Ver la precisión de la lectura</a>

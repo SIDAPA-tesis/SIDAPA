@@ -4,6 +4,7 @@ using SIDAPA.domain.Entities.Core.Operative;
 using SIDAPA.domain.Entities.CustomDeclaration.Catalogs;
 using SIDAPA.domain.Entities.CustomDeclaration.Operative;
 using SIDAPA.domain.Enums.Core;
+using SIDAPA.domain.Rules.CustomDeclaration;
 using SIDAPA.infraestructure.Persistence;
 using SIDAPA.infraestructure.Repositories.CustomDeclaration.Invoices;
 using SIDAPA.infraestructure.test.Persistence;
@@ -89,6 +90,52 @@ public class InvoiceRepositoryTests(PostgresFixture db)
         await using var verify = db.CreateContext();
         var saved = await verify.Invoices.SingleAsync(x => x.ReferenciaId == referencia.Id, _ct);
         saved.ReadWarnings.ShouldBeEmpty();
+        saved.FieldConfidence.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AddAsync_SeguridadPorDato_SeGuardaEnJsonbYSeLeeIgual()
+    {
+        await using var arrange = db.CreateContext();
+        var (referencia, uploaderId) = await ReferenciaAsync(arrange);
+        var document = await TestData.DocumentAsync(arrange, referencia.Id, uploaderId);
+        var invoice = new InvoiceEntity
+        {
+            ReferenciaId = referencia.Id,
+            DocumentId = document.Id,
+            ReadSource = "OCR",
+            FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 70.25m, [InvoiceReadField.SupplierName] = 100m },
+            Lines = [new InvoiceLineEntity { PartNumber = "P-1", FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62m } }]
+        };
+
+        await using (var context = db.CreateContext())
+            await new InvoiceRepository(context).AddAsync(invoice, _ct);
+
+        await using var verify = db.CreateContext();
+        var saved = (await new InvoiceRepository(verify).GetByDocumentIdAsync(document.Id, _ct)).ShouldNotBeNull();
+        saved.FieldConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.Incoterm] = 70.25m, [InvoiceReadField.SupplierName] = 100m });
+        saved.Lines.Single().FieldConfidence.ShouldBe(new Dictionary<string, decimal> { [InvoiceReadField.UnitPrice] = 62m });
+    }
+
+    [Fact]
+    public async Task FieldConfidence_CambiarUnValorDelDiccionario_SeDetectaYSeGuarda()
+    {
+        await using var arrange = db.CreateContext();
+        var (referencia, _) = await ReferenciaAsync(arrange);
+        var invoice = new InvoiceEntity
+        {
+            ReferenciaId = referencia.Id,
+            ReadSource = "OCR",
+            FieldConfidence = new Dictionary<string, decimal> { [InvoiceReadField.Total] = 50m }
+        };
+        arrange.Invoices.Add(invoice);
+        await arrange.SaveChangesAsync(_ct);
+
+        invoice.FieldConfidence[InvoiceReadField.Total] = 90m;   // se cambia el diccionario, no se reemplaza
+        await arrange.SaveChangesAsync(_ct);
+
+        await using var verify = db.CreateContext();
+        (await verify.Invoices.SingleAsync(x => x.Id == invoice.Id, _ct)).FieldConfidence[InvoiceReadField.Total].ShouldBe(90m);
     }
 
     [Fact]

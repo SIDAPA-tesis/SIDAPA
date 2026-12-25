@@ -27,6 +27,8 @@ public class InvoiceLineEntity
     public string? OriginCountryCode { get; set; }
     /// <summary>Porcentaje de seguridad de la lectura.</summary>
     public decimal? Confidence { get; set; }
+    /// <summary>% de seguridad de lectura por dato, con las claves de <see cref="Rules.CustomDeclaration.InvoiceReadField"/>.</summary>
+    public Dictionary<string, decimal> FieldConfidence { get; set; } = [];
     /// <summary>Producto del catálogo de partes.</summary>
     public int? ProductId { get; set; }
 

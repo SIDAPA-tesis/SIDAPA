@@ -21,9 +21,11 @@ public class TaxScanClientTests
           "total": 1500.50,
           "lines": [
             { "part_number": "P-1", "description": "Tornillo", "quantity": 100, "unit": "PZA",
-              "unit_price": 15.005, "amount": 1500.50, "origin_country": "CHN", "confidence": 0.97 }
+              "unit_price": 15.005, "amount": 1500.50, "origin_country": "CHN", "confidence": 0.97,
+              "field_confidence": { "unit_price": 62.5, "origin_country": 100 } }
           ],
-          "warnings": ["no se encontró el incoterm en la línea 2"]
+          "warnings": ["no se encontró el incoterm en la línea 2"],
+          "field_confidence": { "incoterm": 70, "supplier.tax_id": 99.5 }
         }
         """;
 
@@ -55,6 +57,28 @@ public class TaxScanClientTests
         line.UnitPrice.ShouldBe(15.005m);
         line.OriginCountry.ShouldBe("CHN");
         result.Warnings.ShouldHaveSingleItem().ShouldContain("incoterm");
+    }
+
+    [Fact]
+    public async Task ReadInvoiceAsync_SeguridadPorDato_ConservaLasClavesDelLector()
+    {
+        var (client, _) = Create();
+
+        var result = await client.ReadInvoiceAsync(File(), "factura.pdf", _ct);
+
+        result.FieldConfidence.ShouldBe(new Dictionary<string, decimal> { ["incoterm"] = 70m, ["supplier.tax_id"] = 99.5m });
+        result.Lines.Single().FieldConfidence.ShouldBe(new Dictionary<string, decimal> { ["unit_price"] = 62.5m, ["origin_country"] = 100m });
+    }
+
+    [Fact]
+    public async Task ReadInvoiceAsync_LectorSinSeguridadPorDato_QuedaNull()
+    {
+        var (client, _) = Create(body: ReaderJson.Replace("\"field_confidence\"", "\"otro\""));
+
+        var result = await client.ReadInvoiceAsync(File(), "factura.pdf", _ct);
+
+        result.FieldConfidence.ShouldBeNull();
+        result.Lines.Single().FieldConfidence.ShouldBeNull();
     }
 
     [Fact]

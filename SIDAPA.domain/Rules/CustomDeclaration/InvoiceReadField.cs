@@ -1,0 +1,23 @@
+namespace SIDAPA.domain.Rules.CustomDeclaration;
+
+// Claves de field_confidence tal como las manda sidapa-reader (contrato POST /invoices/read).
+public static class InvoiceReadField
+{
+    public const string InvoiceNumber = "invoice_number";
+    public const string InvoiceDate = "invoice_date";
+    public const string Currency = "currency";
+    public const string Incoterm = "incoterm";
+    public const string Total = "total";
+    public const string SupplierName = "supplier.name";
+    public const string SupplierTaxId = "supplier.tax_id";
+    public const string SupplierAddress = "supplier.address";
+    public const string SupplierCountry = "supplier.country";
+
+    public const string PartNumber = "part_number";
+    public const string Description = "description";
+    public const string Quantity = "quantity";
+    public const string Unit = "unit";
+    public const string UnitPrice = "unit_price";
+    public const string Amount = "amount";
+    public const string OriginCountry = "origin_country";
+}

@@ -36,6 +36,8 @@ public class InvoiceEntity
     public bool IsConfirmed { get; set; }
     /// <summary>Avisos de la lectura automática para el Capturador (datos no encontrados, diferencia contra el total).</summary>
     public List<string> ReadWarnings { get; set; } = [];
+    /// <summary>% de seguridad de lectura por dato, con las claves de <see cref="Rules.CustomDeclaration.InvoiceReadField"/>.</summary>
+    public Dictionary<string, decimal> FieldConfidence { get; set; } = [];
 
     public ReferenciaEntity Referencia { get; set; } = null!;
     public DocumentEntity? Document { get; set; }

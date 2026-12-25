@@ -28,6 +28,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntity>
         builder.Property(x => x.ReadSource).HasColumnName("origen_lectura").HasMaxLength(10);
         builder.Property(x => x.IsConfirmed).HasColumnName("confirmada");
         builder.Property(x => x.ReadWarnings).HasColumnName("avisos_lectura").HasDefaultValueSql("'{}'::text[]");
+        builder.Property(x => x.FieldConfidence).HasFieldConfidenceColumn();
 
         builder.HasOne(x => x.Referencia)
             .WithMany(x => x.Invoices)
