@@ -66,5 +66,16 @@ namespace SIDAPA.presentation.Models
         public static string Texto(this DateOnly f) => f.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         public static string TextoCorto(this DateOnly f) => f.ToString("dd/MM", CultureInfo.InvariantCulture);
         public static string Iso(this DateOnly f) => f.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        /// <summary>«a, b y c». La lista no puede venir vacía.</summary>
+        public static string Enumerar(this IReadOnlyList<string> elementos)
+        {
+            if (elementos.Count == 1)
+                return elementos[0];
+
+            var ultimo = elementos[^1];
+            // «e» y no «y» antes de i: moneda e incoterm.
+            return $"{string.Join(", ", elementos.SkipLast(1))} {(ultimo.StartsWith('i') ? "e" : "y")} {ultimo}";
+        }
     }
 }

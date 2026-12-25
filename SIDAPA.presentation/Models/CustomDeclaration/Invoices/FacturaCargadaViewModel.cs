@@ -9,6 +9,8 @@ public record FacturaCargadaViewModel(int DocumentoId, LoadedInvoiceDto Factura)
 
     public string Suma => Factura.LinesTotal is null ? "Incompleta" : FacturaLeidaViewModel.Importe(Factura.LinesTotal);
 
+    public string? Unidos => DatosUnidosViewModel.Contar(Factura.IdentificadorCount, Factura.PermitCount, Factura.SeriesCount);
+
     public string? Avisos => Factura.Warnings.Count switch
     {
         0 => null,

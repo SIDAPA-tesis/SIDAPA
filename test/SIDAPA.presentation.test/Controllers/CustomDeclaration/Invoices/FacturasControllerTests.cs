@@ -136,6 +136,50 @@ public class FacturasControllerTests(SidapaWebFactory factory) : IClassFixture<S
         html.ShouldContain("Factura original");
     }
 
+    /// <summary>SCRUM-84.</summary>
+    [Fact]
+    public async Task Documento_RenglonDelLayout_MuestraDebajoLoQueSeLeUnioYSuLn()
+    {
+        var invoice = Invoice(total: 3_184_137.51m, difference: 0m, []);
+        GivenInvoice(invoice with
+        {
+            Lines =
+            [
+                invoice.Lines[0] with
+                {
+                    LayoutLineNumber = 10,
+                    Identificadores = [new InvoiceLineIdentificadorDto("TL", "EMU", null, null)],
+                    Series = [new InvoiceLineSeriesDto("HP", "X", "Y", "SN-1"), new InvoiceLineSeriesDto("HP", "X", "Y", "SN-2")]
+                },
+                invoice.Lines[0] with { Id = 6, Number = 2, LayoutLineNumber = 2 }
+            ]
+        });
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldContain("LN 10</span>");
+        html.ShouldNotContain("LN 2</span>");
+        // Entre su renglón y el siguiente: ahí se lee como parte del primero.
+        var debajo = Regex.Match(html, "id=\"renglon-5\".*?id=\"renglon-6\"", RegexOptions.Singleline).Value;
+        debajo.ShouldContain("1 identificador y 2 series<span class=\"visually-hidden\"> del renglón 1</span>");
+        debajo.ShouldContain("EMU</td>");
+        debajo.ShouldContain("SN-2</td>");
+        debajo.ShouldNotContain("Permisos</caption>");
+        Regex.Matches(html, "<details").Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Documento_FacturaXml_NoMuestraLnNiDatosUnidos()
+    {
+        GivenInvoice(Invoice(total: 3_184_137.51m, difference: 0m, []));
+
+        var html = await HtmlAsync(DocumentoUrl);
+
+        html.ShouldNotContain("<details");
+        html.ShouldNotContain("rowspan");
+        html.ShouldNotContain(">LN ");
+    }
+
     [Fact]
     public async Task Precision_UnCampoMalYUnaFacturaSinLeer_MuestraElPorcentajeYElDetalle()
     {

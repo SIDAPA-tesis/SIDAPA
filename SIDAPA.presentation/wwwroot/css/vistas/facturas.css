@@ -2,3 +2,8 @@
 .factura-original {
     height: clamp(25rem, 80vh, 60rem);
 }
+
+/* Tablas dentro de un renglón (HU-08): su fondo blanco taparía el gris del renglón en edición o bajo el cursor. */
+.datos-unidos {
+    --bs-table-bg: transparent;
+}

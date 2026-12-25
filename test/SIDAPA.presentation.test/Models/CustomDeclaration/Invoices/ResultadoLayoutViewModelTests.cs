@@ -3,7 +3,7 @@ using SIDAPA.presentation.Models.CustomDeclaration.Invoices;
 
 namespace SIDAPA.presentation.test.Models.CustomDeclaration.Invoices;
 
-/// <summary>Pruebas de <see cref="ResultadoLayoutViewModel"/> y <see cref="FacturaCargadaViewModel"/> (HU-08 / SCRUM-83).</summary>
+/// <summary>Pruebas de <see cref="ResultadoLayoutViewModel"/> y <see cref="FacturaCargadaViewModel"/> (HU-08 / SCRUM-83, SCRUM-84).</summary>
 public class ResultadoLayoutViewModelTests
 {
     private static LoadedInvoiceDto Factura(int renglones = 1, decimal? total = 100m, decimal? suma = 100m, params string[] avisos) =>
@@ -20,6 +20,19 @@ public class ResultadoLayoutViewModelTests
     [Fact]
     public void Resumen_UnaFacturaYUnRenglon_VaEnSingular() =>
         Resultado([Factura()]).Resumen.ShouldBe("Se cargó 1 factura con 1 renglón.");
+
+    [Fact]
+    public void ResumenUnidos_VariasFacturas_SumaLosDeTodas() =>
+        Resultado([Factura() with { IdentificadorCount = 2, SeriesCount = 1 }, Factura() with { PermitCount = 1, SeriesCount = 3 }])
+            .ResumenUnidos.ShouldBe("Se unieron 2 identificadores, 1 permiso y 4 series a su renglón.");
+
+    [Fact]
+    public void ResumenUnidos_UnoSolo_VaEnSingular() =>
+        Resultado([Factura() with { PermitCount = 1 }]).ResumenUnidos.ShouldBe("Se unió 1 permiso a su renglón.");
+
+    [Fact]
+    public void ResumenUnidos_ArchivoSinEsosDatos_LoDice() =>
+        Resultado([Factura()]).ResumenUnidos.ShouldBe("Ningún renglón trae identificadores, permisos ni series.");
 
     [Theory]
     [InlineData(1, "1 fila no se cargó")]

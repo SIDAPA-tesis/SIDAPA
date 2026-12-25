@@ -187,6 +187,18 @@ public class CargaFacturasControllerTests : IClassFixture<SidapaWebFactory>, IDi
     }
 
     [Fact]
+    public async Task Resultado_ConIdentificadoresPermisosYSeries_DiceCuantosSeUnieronYEnQueFactura()
+    {
+        var load = Load();
+        GivenLoad(load with { Invoices = [load.Invoices[0], load.Invoices[1] with { IdentificadorCount = 2, SeriesCount = 1 }] });
+
+        var html = await HtmlAsync(ResultadoUrl);
+
+        html.ShouldContain("Se unieron 2 identificadores y 1 serie a su renglón.");
+        Regex.Matches(html, ">2 identificadores y 1 serie</span>").Count.ShouldBe(1);   // solo en la factura que los trae
+    }
+
+    [Fact]
     public async Task Resultado_CadaFactura_LigaASuPropiaRevision()
     {
         GivenLoad(Load());

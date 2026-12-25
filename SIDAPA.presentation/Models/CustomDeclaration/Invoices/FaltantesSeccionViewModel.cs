@@ -12,17 +12,7 @@ public record FaltantesSeccionViewModel(string Seccion, string Texto, InvoiceKey
         var campos = faltantes.Select(falta => CampoFactura.Etiqueta(falta.Field).ToLowerInvariant()).ToList();
         return new FaltantesSeccionViewModel(
             numero is null ? "Datos generales" : $"Renglón {numero}",
-            $"{(campos.Count == 1 ? "falta" : "faltan")} {Enumerar(campos)}",
+            $"{(campos.Count == 1 ? "falta" : "faltan")} {campos.Enumerar()}",
             clave, renglonId);
-    }
-
-    private static string Enumerar(IReadOnlyList<string> campos)
-    {
-        if (campos.Count == 1)
-            return campos[0];
-
-        var ultimo = campos[^1];
-        // «e» y no «y» antes de i: moneda e incoterm.
-        return $"{string.Join(", ", campos.SkipLast(1))} {(ultimo.StartsWith('i') ? "e" : "y")} {ultimo}";
     }
 }
