@@ -5,8 +5,12 @@
 }
 
 <tr id="renglon-@linea.Id" class="@(Model.EnEdicion ? "table-active" : null)">
-    <td>
+    <td rowspan="@(Model.Unidos is null ? null : "2")" class="@(Model.Unidos is null ? null : "align-top")">
         @linea.Number
+        @if (Model.LnDelLayout is { } ln)
+        {
+            <span class="d-block text-body-secondary text-nowrap">LN @ln</span>
+        }
         @if (Model.PuedeEditar && !Model.EnEdicion)
         {
             <a class="btn btn-sm btn-outline-secondary d-block mt-1" asp-action="Documento" asp-route-id="@Model.Clave.DocumentId" asp-route-facturaId="@Model.Clave.InvoiceId"
@@ -24,3 +28,9 @@
     <td class="text-end text-nowrap @Model.Senal("precio_unitario")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Precio(linea.UnitPrice), bajas, InvoiceReadField.UnitPrice)" /></td>
     <td class="text-end text-nowrap @Model.Senal("importe")"><partial name="_DatoLeido" model="DatoLeidoViewModel.De(FacturaLeidaViewModel.Importe(linea.Amount), bajas, InvoiceReadField.Amount)" /></td>
 </tr>
+@if (Model.Unidos is { } unidos)
+{
+    <tr class="@(Model.EnEdicion ? "table-active" : null)">
+        <td colspan="7"><partial name="_DatosUnidos" model="unidos" /></td>
+    </tr>
+}

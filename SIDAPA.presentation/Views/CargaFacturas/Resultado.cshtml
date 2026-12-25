@@ -12,7 +12,7 @@
 <h1 class="h3 mb-1">Resultado de la carga</h1>
 <p class="text-body-secondary text-break mb-3">@Model.Documento.FileName</p>
 
-<div class="alert alert-success" role="status">@Model.Resumen</div>
+<div class="alert alert-success" role="status">@Model.Resumen @Model.ResumenUnidos</div>
 @if (Model.NoCargadas.Count > 0)
 {
     <div class="alert alert-warning" role="status">

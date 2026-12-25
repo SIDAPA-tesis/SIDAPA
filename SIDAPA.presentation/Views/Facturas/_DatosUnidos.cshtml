@@ -1,0 +1,30 @@
+@model DatosUnidosViewModel
+
+<details>
+    <summary>@Model.Resumen<span class="visually-hidden"> del renglón @Model.Renglon</span></summary>
+    @foreach (var hoja in Model.Hojas)
+    {
+        <table class="datos-unidos table table-sm w-auto caption-top mb-2">
+            <caption class="pb-0 fw-semibold">@hoja.Nombre</caption>
+            <thead>
+                <tr>
+                    @foreach (var columna in hoja.Columnas)
+                    {
+                        <th scope="col" class="fw-normal text-body-secondary pe-3">@columna</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in hoja.Filas)
+                {
+                    <tr>
+                        @foreach (var celda in fila)
+                        {
+                            <td class="text-break pe-3">@(celda ?? "—")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</details>

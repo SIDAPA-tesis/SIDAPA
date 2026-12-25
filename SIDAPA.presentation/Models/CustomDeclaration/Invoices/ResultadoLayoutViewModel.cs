@@ -18,6 +18,19 @@ public record ResultadoLayoutViewModel(
     public string Resumen =>
         $"{Contar(Facturas.Count, "Se cargó 1 factura", "Se cargaron {0} facturas")} con {Contar(Renglones, "1 renglón", "{0} renglones")}.";
 
+    public string ResumenUnidos
+    {
+        get
+        {
+            var identificadores = Facturas.Sum(f => f.Factura.IdentificadorCount);
+            var permisos = Facturas.Sum(f => f.Factura.PermitCount);
+            var series = Facturas.Sum(f => f.Factura.SeriesCount);
+            return DatosUnidosViewModel.Contar(identificadores, permisos, series) is { } unidos
+                ? $"{(identificadores + permisos + series == 1 ? "Se unió" : "Se unieron")} {unidos} a su renglón."
+                : "Ningún renglón trae identificadores, permisos ni series.";
+        }
+    }
+
     public string ResumenNoCargadas => Contar(NoCargadas.Count, "1 fila no se cargó", "{0} filas no se cargaron");
 
     private static string Contar(int cantidad, string uno, string varios) =>

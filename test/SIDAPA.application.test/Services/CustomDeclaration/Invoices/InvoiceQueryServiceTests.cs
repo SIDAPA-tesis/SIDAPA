@@ -114,6 +114,45 @@ public class InvoiceQueryServiceTests
         invoice.MissingFields.ShouldBe([new MissingInvoiceField(null, "clave_moneda"), new MissingInvoiceField(2, "clave_unidad")]);
     }
 
+    /// <summary>SCRUM-84.</summary>
+    [Fact]
+    public async Task GetByDocumentAsync_RenglonDelLayout_RegresaSuLnYLoQueSeLeUnioEnElOrdenDelArchivo()
+    {
+        var read = Invoice();
+        var line = read.Lines.Single(l => l.Id == 1);
+        line.LineNumber = 10;
+        // Al revés a propósito: la BD no garantiza el orden.
+        line.Identificadores =
+        [
+            new InvoiceLineIdentificadorEntity { Id = 2, Code = "PO" },
+            new InvoiceLineIdentificadorEntity { Id = 1, Code = "TL", Complement1 = "EMU", Complement2 = "B", Complement3 = "C" }
+        ];
+        line.Permits =
+        [
+            new InvoiceLinePermitEntity { Id = 2, Code = "C2" },
+            new InvoiceLinePermitEntity { Id = 1, Code = "C1", DischargeSignature = "FIRMA", PermitNumber = "P-1", ValueInUsd = 5.5m, Quantity = 2m }
+        ];
+        line.Series =
+        [
+            new InvoiceLineSeriesEntity { Id = 2, SerialNumber = "SN-2" },
+            new InvoiceLineSeriesEntity { Id = 1, Brand = "HP", Model = "X", Submodel = "Y", SerialNumber = "SN-1" }
+        ];
+        _invoices.GetInvoiceDocumentAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(Document);
+        _invoices.GetByDocumentIdAsync(DocumentId, Arg.Any<CancellationToken>()).Returns(read);
+
+        var lines = (await _service.GetByDocumentAsync(DocumentId, _ct)).ShouldNotBeNull().Invoice.ShouldNotBeNull().Lines;
+
+        (lines[0].Number, lines[0].LayoutLineNumber).ShouldBe((1, 10));
+        lines[0].Identificadores.ShouldBe(
+            [new InvoiceLineIdentificadorDto("TL", "EMU", "B", "C"), new InvoiceLineIdentificadorDto("PO", null, null, null)]);
+        lines[0].Permits.ShouldBe(
+            [new InvoiceLinePermitDto("C1", "FIRMA", "P-1", 5.5m, 2m), new InvoiceLinePermitDto("C2", null, null, null, null)]);
+        lines[0].Series.ShouldBe(
+            [new InvoiceLineSeriesDto("HP", "X", "Y", "SN-1"), new InvoiceLineSeriesDto(null, null, null, "SN-2")]);
+        lines[1].LayoutLineNumber.ShouldBeNull();
+        lines[1].Identificadores.ShouldNotBeNull().ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task GetAccuracyAsync_UnaLeidaYOtraNo_SoloMideLaLeida()
     {

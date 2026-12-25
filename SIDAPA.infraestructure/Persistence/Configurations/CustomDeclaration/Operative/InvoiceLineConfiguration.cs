@@ -32,6 +32,9 @@ public class InvoiceLineConfiguration : IEntityTypeConfiguration<InvoiceLineEnti
         builder.Property(x => x.FieldConfidence).HasFieldConfidenceColumn();
         builder.Property(x => x.ProductId).HasColumnName("id_producto");
 
+        // Factura + LN es la llave con la que el layout une identificadores, permisos y series. Sin LN (XML, PDF) no choca.
+        builder.HasIndex(x => new { x.InvoiceId, x.LineNumber }).IsUnique().HasDatabaseName("uq_ope_renglon_factura_1");
+
         builder.HasOne(x => x.Invoice)
             .WithMany(x => x.Lines)
             .HasForeignKey(x => x.InvoiceId)

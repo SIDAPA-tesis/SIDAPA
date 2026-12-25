@@ -8,7 +8,13 @@
         <a asp-controller="Facturas" asp-action="Documento" asp-route-id="@Model.DocumentoId"
            asp-route-facturaId="@factura.InvoiceId">@(factura.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero)</a>
     </th>
-    <td class="text-end">@factura.LineCount</td>
+    <td class="text-end">
+        @factura.LineCount
+        @if (Model.Unidos is not null)
+        {
+            <span class="d-block small text-body-secondary">@Model.Unidos</span>
+        }
+    </td>
     <td>@(factura.CurrencyCode ?? "—")</td>
     <td class="text-end text-nowrap">@FacturaLeidaViewModel.Importe(factura.Total)</td>
     <td class="text-end text-nowrap @(Model.NoCuadra ? "table-warning" : null)">

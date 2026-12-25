@@ -312,7 +312,7 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
 
         var html = await HtmlAsync(SegundaFacturaUrl + "&renglon=5&generales=true");
 
-        html.ShouldContain("Este archivo trae 2 facturas.");
+        Regex.Matches(html, "Este archivo trae 2 facturas\\.").Count.ShouldBe(1);   // un merge llegó a dejar la lista dos veces
         Regex.IsMatch(html, "href=\"/Facturas/Documento/31\\?facturaId=91\"[^>]*aria-current=\"page\"|aria-current=\"page\"[^>]*href=\"/Facturas/Documento/31\\?facturaId=91\"")
             .ShouldBeTrue();
         html.ShouldContain("href=\"/Facturas/Documento/31?facturaId=90\"");

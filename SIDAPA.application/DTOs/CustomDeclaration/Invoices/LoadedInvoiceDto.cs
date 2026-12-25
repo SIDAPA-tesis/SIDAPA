@@ -9,4 +9,7 @@ public record LoadedInvoiceDto(
     decimal? Total,
     decimal? LinesTotal,
     IReadOnlyList<string> Warnings,
-    bool IsConfirmed);
+    bool IsConfirmed,
+    int IdentificadorCount = 0,
+    int PermitCount = 0,
+    int SeriesCount = 0);
