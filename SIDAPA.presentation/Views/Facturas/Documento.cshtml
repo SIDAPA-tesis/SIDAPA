@@ -53,19 +53,6 @@
     </nav>
 }
 
-@if (Model.FacturasDelDocumento.Count > 0)
-{
-    <nav class="mb-4" aria-label="Facturas de este archivo">
-        <p class="mb-2">Este archivo trae @Model.FacturasDelDocumento.Count facturas. Cada una se revisa y se confirma por separado.</p>
-        <ul class="nav nav-pills gap-1">
-            @foreach (var otra in Model.FacturasDelDocumento)
-            {
-                <partial name="_LigaFactura" model="LigaFacturaViewModel.De(otra, Model.Documento.DocumentId, Model.EsActual(otra))" />
-            }
-        </ul>
-    </nav>
-}
-
 @* Con un formulario abierto, él mismo pinta estos avisos junto a los campos. *@
 @if (Model.Faltantes.Count > 0)
 {

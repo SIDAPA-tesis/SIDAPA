@@ -272,9 +272,12 @@ public class FacturasAceptacionTests : IClassFixture<SidapaWebFactory>, IDisposa
                 ? new InvoiceDocumentDto(DocumentId, Document.FileName, ReferenciaId, "R-000007")
                 : null);
 
-        public Task<InvoiceEntity?> GetByDocumentIdAsync(int documentId, CancellationToken ct = default) => Task.FromResult(_invoice);
+        public Task<InvoiceEntity?> GetByDocumentIdAsync(InvoiceKey invoice, CancellationToken ct = default) => Task.FromResult(_invoice);
 
-        public Task<InvoiceEntity?> GetForEditAsync(int documentId, CancellationToken ct = default) => Task.FromResult(_invoice);
+        public Task<IReadOnlyList<DocumentInvoiceDto>> GetDocumentInvoicesAsync(int documentId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<DocumentInvoiceDto>>([new DocumentInvoiceDto(Saved.Id, Saved.InvoiceNumber, Saved.IsConfirmed)]);
+
+        public Task<InvoiceEntity?> GetForEditAsync(InvoiceKey invoice, CancellationToken ct = default) => Task.FromResult(_invoice);
 
         public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
 
