@@ -26,7 +26,10 @@
     <form asp-action="Nuevo" method="post" enctype="multipart/form-data" class="card shadow-sm border-0" novalidate
           data-avisos-form data-max-bytes="@DocumentFileRule.maxSizeInBytes" data-extensiones="@extensiones">
         <div class="card-body p-4">
-            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
 
             <div class="row g-3">
                 <div class="col-12 col-md-4">
