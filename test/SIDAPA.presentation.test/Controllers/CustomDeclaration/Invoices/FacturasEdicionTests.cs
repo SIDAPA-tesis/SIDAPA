@@ -321,6 +321,20 @@ public class FacturasEdicionTests : IClassFixture<SidapaWebFactory>, IDisposable
             .ShouldAllBe(action => action.Contains("facturaId=91"));
     }
 
+    [Theory]
+    [InlineData(InvoiceLayoutRule.ReadSource, true)]
+    [InlineData("XML", false)]
+    public async Task Documento_SoloSiVieneDeUnLayout_LigaAlResultadoDeLaCarga(string origen, bool esperado)
+    {
+        GivenInvoice(Invoice() with { ReadSource = origen });
+
+        (await HtmlAsync(DocumentoUrl)).Contains("href=\"/CargaFacturas/Resultado/31\"").ShouldBe(esperado);
+    }
+
+    [Fact]
+    public async Task Documento_SinErrores_NoPintaElRecuadroDeError() =>
+        (await HtmlAsync(DocumentoUrl)).ShouldNotContain("alert-danger");
+
     [Fact]
     public async Task Documento_UnaSolaFactura_NoMuestraLaLista() =>
         (await HtmlAsync(DocumentoUrl)).ShouldNotContain("Este archivo trae");

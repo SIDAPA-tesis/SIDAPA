@@ -1,0 +1,9 @@
+@model SkippedLayoutRowDto
+
+<tr>
+    <td>@Model.Sheet</td>
+    <td class="text-end">@Model.RowNumber</td>
+    <td>@(Model.InvoiceNumber ?? "—")</td>
+    <td class="text-break">@(Model.LineNumber ?? "—")</td>
+    <td class="text-break">@Model.Reason</td>
+</tr>

@@ -1,0 +1,31 @@
+@model FacturaCargadaViewModel
+@{
+    var factura = Model.Factura;
+}
+
+<tr>
+    <th scope="row">
+        <a asp-controller="Facturas" asp-action="Documento" asp-route-id="@Model.DocumentoId"
+           asp-route-facturaId="@factura.InvoiceId">@(factura.InvoiceNumber ?? FacturaLeidaViewModel.SinNumero)</a>
+    </th>
+    <td class="text-end">@factura.LineCount</td>
+    <td>@(factura.CurrencyCode ?? "—")</td>
+    <td class="text-end text-nowrap">@FacturaLeidaViewModel.Importe(factura.Total)</td>
+    <td class="text-end text-nowrap @(Model.NoCuadra ? "table-warning" : null)">
+        @Model.Suma
+        @if (Model.NoCuadra)
+        {
+            <span class="d-block small">No coincide con el total</span>
+        }
+    </td>
+    <td>
+        @if (factura.IsConfirmed)
+        {
+            <span class="badge rounded-pill text-bg-success">Confirmada</span>
+        }
+        else
+        {
+            @(Model.Avisos ?? "Sin avisos")
+        }
+    </td>
+</tr>

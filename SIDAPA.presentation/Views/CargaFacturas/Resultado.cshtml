@@ -1,0 +1,81 @@
+@model ResultadoLayoutViewModel
+
+@{
+    Layout = "_dashboardLayout";
+    ViewData["Title"] = $"Resultado de la carga de {Model.Documento.FileName}";
+    ViewData["ClasePagina"] = "page-content--ancha";
+}
+
+<a class="btn btn-sm btn-link px-0 mb-2" asp-controller="Expedientes" asp-action="Detalle"
+   asp-route-id="@Model.Documento.ReferenciaId">Volver al expediente @Model.Documento.ReferenciaNumber</a>
+
+<h1 class="h3 mb-1">Resultado de la carga</h1>
+<p class="text-body-secondary text-break mb-3">@Model.Documento.FileName</p>
+
+<div class="alert alert-success" role="status">@Model.Resumen</div>
+@if (Model.NoCargadas.Count > 0)
+{
+    <div class="alert alert-warning" role="status">
+        @Model.ResumenNoCargadas. <a class="alert-link" href="#no-cargadas">Ver las filas y el motivo</a>
+    </div>
+}
+
+<section class="mb-5" aria-labelledby="facturas-cargadas">
+    <h2 class="h5" id="facturas-cargadas">Facturas cargadas (@Model.Facturas.Count)</h2>
+    <p class="text-body-secondary">Abre cada factura para revisarla y confirmarla.</p>
+    <div class="table-responsive position-relative">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Factura</th>
+                    <th scope="col" class="text-end">Renglones</th>
+                    <th scope="col">Moneda</th>
+                    <th scope="col" class="text-end">Total de la factura</th>
+                    <th scope="col" class="text-end">Suma de los renglones</th>
+                    <th scope="col">Por revisar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var factura in Model.Facturas)
+                {
+                    <partial name="_FacturaCargada" model="factura" />
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section aria-labelledby="no-cargadas">
+    <h2 class="h5" id="no-cargadas">Filas no cargadas (@Model.NoCargadas.Count)</h2>
+    @if (Model.NoCargadas.Count == 0)
+    {
+        <p class="text-body-secondary">Todas las filas del archivo se cargaron.</p>
+    }
+    else
+    {
+        <p class="text-body-secondary">
+            El número de fila es el que ves en Excel. Si corriges el archivo y lo vuelves a subir, solo se cargan las facturas
+            que todavía no están en la referencia: a una factura ya cargada no se le agregan renglones.
+            Para reemplazarlas todas, marca este archivo como «Con error» en el expediente y sube el corregido.
+        </p>
+        <div class="table-responsive position-relative">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Hoja</th>
+                        <th scope="col" class="text-end">Fila</th>
+                        <th scope="col">Factura</th>
+                        <th scope="col">Renglón (LN)</th>
+                        <th scope="col">Motivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in Model.NoCargadas)
+                    {
+                        <partial name="_FilaNoCargada" model="fila" />
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

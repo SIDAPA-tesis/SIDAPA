@@ -53,8 +53,12 @@
     <div class="row g-4">
         <section class="col-12 col-lg-7" aria-labelledby="titulo-documentos">
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-transparent">
+                <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <h2 class="h5 mb-0" id="titulo-documentos">Documentos recibidos (@Model.Documentos.Count)</h2>
+                    @if (Model.PuedeCargarLayout)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="CargaFacturas" asp-action="Subir" asp-route-id="@r.Id">Cargar layout de facturas</a>
+                    }
                 </div>
                 @if (Model.Documentos.Count == 0)
                 {

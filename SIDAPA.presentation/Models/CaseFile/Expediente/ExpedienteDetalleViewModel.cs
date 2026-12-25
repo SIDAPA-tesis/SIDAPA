@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using SIDAPA.application.DTOs.CaseFile.Documents;
 using SIDAPA.application.DTOs.CaseFile.Expediente;
 using SIDAPA.application.DTOs.Core.Referencias;
 using SIDAPA.domain.Enums.Core;
+using SIDAPA.domain.Rules.CustomDeclaration;
 using SIDAPA.presentation.Models.CaseFile.Documents;
 
 namespace SIDAPA.presentation.Models.CaseFile.Expediente;
@@ -29,7 +31,8 @@ public class ExpedienteDetalleViewModel
     public List<DocumentTypeEnum>? Solicitados { get; set; }
     public string? NotaSolicitud { get; set; }
 
-    [BindNever] public ExpedienteDetailDto Referencia { get; private set; } = null!;
+    // ValidateNever: MVC valida el modelo antes de Completar y daría "The Referencia field is required".
+    [BindNever, ValidateNever] public ExpedienteDetailDto Referencia { get; private set; } = null!;
     [BindNever] public DateTime Recibida { get; private set; }
     [BindNever] public IReadOnlyList<DocumentoRecibidoViewModel> Documentos { get; private set; } = [];
     [BindNever] public IReadOnlyList<RequisitoExpedienteViewModel> Requisitos { get; private set; } = [];
@@ -38,6 +41,7 @@ public class ExpedienteDetalleViewModel
     [BindNever] public bool EnRevision { get; private set; }
     [BindNever] public bool PuedeMarcar { get; private set; }
     [BindNever] public bool PuedeSolicitar { get; private set; }
+    [BindNever] public bool PuedeCargarLayout { get; private set; }
     [BindNever] public IReadOnlyList<SolicitudExpedienteViewModel> Solicitudes { get; private set; } = [];
     [BindNever] public DocumentPreviewDto? VistaPrevia { get; private set; }
     [BindNever] public string? Mensaje { get; set; }
@@ -55,6 +59,7 @@ public class ExpedienteDetalleViewModel
         Recibida = SolicitudesPendientesViewModel.HoraLocal(review.Detail.CreatedAt, zonaHoraria);
         EnRevision = review.CanBeReviewed;
         PuedeMarcar = puedeMarcar && review.CanBeReviewed;
+        PuedeCargarLayout = puedeMarcar && InvoiceLayoutRule.CanLoad(review.Detail.Status);
 
         // Un ?documento= de otra referencia no se abre aquí.
         VistaPrevia = vistaPrevia?.ReferenciaId == review.Detail.Id ? vistaPrevia : null;

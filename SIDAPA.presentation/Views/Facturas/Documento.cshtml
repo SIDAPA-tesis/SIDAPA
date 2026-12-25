@@ -33,7 +33,12 @@
         <span class="badge rounded-pill text-bg-success align-middle fs-6">Confirmada</span>
     }
 </h1>
-<p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)</p>
+<p class="text-body-secondary mb-3 text-break">Leída de @Model.Documento.FileName (@f.ReadSource)
+    @if (Model.VieneDeLayout)
+    {
+        <a asp-controller="CargaFacturas" asp-action="Resultado" asp-route-id="@Model.Documento.DocumentId">Ver el resultado de la carga</a>
+    }
+</p>
 
 @if (Model.FacturasDelDocumento.Count > 0)
 {
@@ -64,7 +69,7 @@
         </ul>
     </div>
 }
-else if (!Model.FormularioAbierto)
+else if (!Model.FormularioAbierto && !ViewData.ModelState.IsValid)
 {
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 }

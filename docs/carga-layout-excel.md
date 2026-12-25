@@ -1,9 +1,23 @@
-# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82)
+# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82, SCRUM-83)
 
 El Capturador sube a la referencia el layout de la agencia (hojas **Facturas**, **Datos**, **Identificadores**, **Permisos** y
 **Series**) y SIDAPA crea todas sus facturas con sus renglones. Lo que no se puede cargar queda en una lista con el motivo.
 
-SCRUM-82 es la parte de backend. La pantalla para subir el archivo y ver el resultado es de SCRUM-83.
+SCRUM-82 es la parte de backend; SCRUM-83, las pantallas para subir el archivo y ver el resultado.
+
+## Pantallas (`CargaFacturasController`)
+
+| Pantalla | Quién | Qué muestra |
+|---|---|---|
+| Expediente, botón **Cargar layout de facturas** | Capturador y Administrador | Solo mientras las facturas no estén confirmadas |
+| `/CargaFacturas/Subir/{referencia}` | Capturador y Administrador | Formulario; si el archivo se rechaza, el motivo |
+| `/CargaFacturas/Resultado/{documento}` | Todo el personal | Facturas creadas y filas no cargadas: hoja, fila de Excel, factura, LN y motivo |
+
+El resultado se puede volver a abrir después, desde la factura (**Ver el resultado de la carga**).
+
+**Corregir filas no cargadas.** A una factura ya cargada no se le agregan renglones al volver a subir el archivo. Para reemplazar
+todas, se marca el documento como *Con error* en el expediente (solo mientras esté en revisión) y se sube el archivo corregido.
+Lo que ya se había corregido a mano en las facturas anteriores no se copia a las nuevas.
 
 ## Cómo funciona
 

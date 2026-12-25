@@ -46,6 +46,15 @@ public class ExpedienteDetalleViewModelTests
         model.Documentos.ShouldAllBe(d => !d.PuedeMarcar);
     }
 
+    [Theory]
+    [InlineData(ReferenciaStatusEnum.EXPEDIENTE_COMPLETO, true, true)]   // ya no se revisa, pero todavía acepta facturas
+    [InlineData(ReferenciaStatusEnum.FACTURA_LEIDA, true, true)]
+    [InlineData(ReferenciaStatusEnum.FACTURA_CONFIRMADA, true, false)]
+    [InlineData(ReferenciaStatusEnum.EN_REVISION, false, false)]
+    public void Completar_CargarLayout_SoloQuienCapturaYAntesDeConfirmarFacturas(
+        ReferenciaStatusEnum estatus, bool puedeCapturar, bool esperado) =>
+        new ExpedienteDetalleViewModel().Completar(Review(estatus), null, puedeCapturar, Mexico).PuedeCargarLayout.ShouldBe(esperado);
+
     [Fact]
     public void Completar_VistaPreviaDeOtraReferencia_SeIgnora()
     {

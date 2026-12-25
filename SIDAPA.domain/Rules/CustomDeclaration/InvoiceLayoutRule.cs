@@ -24,7 +24,7 @@ public static class InvoiceLayoutRule
     public const int MaxSheetLength = 31;   // tope de Excel para el nombre de una hoja
     public const int MaxReasonLength = 300;
 
-    private static readonly IReadOnlyList<string> Extensions = [".xlsx", ".xls"];
+    public static readonly IReadOnlyList<string> Extensions = [".xlsx", ".xls"];
 
     public static void EnsureIsExcel(string fileName)
     {
@@ -33,9 +33,11 @@ public static class InvoiceLayoutRule
     }
 
     // Una factura nueva después de "Factura confirmada" quedaría sin confirmar en un pedimento que ya avanzó.
+    public static bool CanLoad(ReferenciaStatusEnum status) => status < ReferenciaStatusEnum.FACTURA_CONFIRMADA;
+
     public static void EnsureCanLoad(ReferenciaStatusEnum status)
     {
-        if (status >= ReferenciaStatusEnum.FACTURA_CONFIRMADA)
+        if (!CanLoad(status))
             throw new ReferenciaNotOpenToInvoicesException();
     }
 

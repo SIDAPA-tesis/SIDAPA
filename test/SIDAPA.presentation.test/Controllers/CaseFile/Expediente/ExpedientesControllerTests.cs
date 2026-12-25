@@ -155,6 +155,28 @@ public class ExpedientesControllerTests(SidapaWebFactory factory) : IClassFixtur
     }
 
     [Fact]
+    public async Task Detalle_AlAbrirlo_NoMuestraErroresDeValidacion()
+    {
+        GivenReferencia();
+
+        var html = await HtmlAsync(await ClientAs(RolesEnum.CAPTURADOR).GetAsync(DetalleUrl, _ct));
+
+        html.ShouldNotContain("alert-danger");
+    }
+
+    [Theory]
+    [InlineData(RolesEnum.CAPTURADOR, true)]
+    [InlineData(RolesEnum.GLOSADOR, false)]
+    public async Task Detalle_SoloQuienCaptura_VeLaLigaParaCargarElLayout(RolesEnum role, bool esperado)
+    {
+        GivenReferencia();
+
+        var html = await HtmlAsync(await ClientAs(role).GetAsync(DetalleUrl, _ct));
+
+        html.Contains("href=\"/CargaFacturas/Subir/7\"").ShouldBe(esperado);
+    }
+
+    [Fact]
     public async Task Detalle_RequisitoConArchivo_TraeLigaDeVistaPreviaYElQueNoLlegoNo()
     {
         GivenReferencia();
