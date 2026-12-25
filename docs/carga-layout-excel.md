@@ -1,9 +1,10 @@
-# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82, SCRUM-83)
+# Carga de facturas desde el layout de Excel (HU-08 · SCRUM-82, SCRUM-83, SCRUM-84)
 
 El Capturador sube a la referencia el layout de la agencia (hojas **Facturas**, **Datos**, **Identificadores**, **Permisos** y
 **Series**) y SIDAPA crea todas sus facturas con sus renglones. Lo que no se puede cargar queda en una lista con el motivo.
 
-SCRUM-82 es la parte de backend; SCRUM-83, las pantallas para subir el archivo y ver el resultado.
+SCRUM-82 es la parte de backend; SCRUM-83, las pantallas para subir el archivo y ver el resultado; SCRUM-84, la unión de
+identificadores, permisos y series con su renglón.
 
 ## Pantallas (`CargaFacturasController`)
 
@@ -11,7 +12,8 @@ SCRUM-82 es la parte de backend; SCRUM-83, las pantallas para subir el archivo y
 |---|---|---|
 | Expediente, botón **Cargar layout de facturas** | Capturador y Administrador | Solo mientras las facturas no estén confirmadas |
 | `/CargaFacturas/Subir/{referencia}` | Capturador y Administrador | Formulario; si el archivo se rechaza, el motivo |
-| `/CargaFacturas/Resultado/{documento}` | Todo el personal | Facturas creadas y filas no cargadas: hoja, fila de Excel, factura, LN y motivo |
+| `/CargaFacturas/Resultado/{documento}` | Todo el personal | Facturas creadas, cuántos identificadores, permisos y series se unieron, y filas no cargadas: hoja, fila de Excel, factura, LN y motivo |
+| `/Facturas/Documento/{documento}?facturaId={factura}` | Todo el personal | Cada renglón con sus identificadores, permisos y series |
 
 El resultado se puede volver a abrir después, desde la factura (**Ver el resultado de la carga**).
 
@@ -34,6 +36,22 @@ Task<InvoiceLayoutLoadDto> LoadAsync(LoadInvoiceLayoutDto upload, CancellationTo
 Task<InvoiceLayoutLoadDto?> GetByDocumentAsync(int documentId, CancellationToken ct);      // el mismo resultado, después
 ```
 
+## Unión por factura y LN (SCRUM-84)
+
+El LN empieza de nuevo en cada factura, así que solo no identifica a un renglón: la llave es **número de factura + LN**.
+
+1. `sidapa-reader` busca, para cada fila de Identificadores, Permisos y Series, el renglón de la hoja Datos con la misma
+   factura y el mismo LN, y la manda **dentro** de ese renglón. SIDAPA no vuelve a unir nada.
+2. Se guarda en `ope_identificador_renglon`, `ope_permiso_renglon` u `ope_serie_renglon`, ligada por `id_renglon`. Un renglón
+   puede tener varias de cada una.
+3. El índice único `uq_ope_renglon_factura_1` (`id_factura`, `numero_renglon`) impide que una factura tenga dos renglones con
+   el mismo LN. Los renglones de XML y PDF no traen LN y no chocan entre sí.
+
+En la pantalla, el número del renglón es su posición. Si el LN es otro, porque el layout tiene huecos, se muestra debajo («LN 10»).
+
+En el archivo de los anexos no hay nada que unir: la hoja Identificadores viene vacía, y Permisos (3 filas) y Series (2) solo
+traen ejemplos de FACTURA-2022 y FACTURA-2023, que no están en la hoja Facturas. Esas 5 filas salen en la lista de no cargadas.
+
 ## Reglas
 
 | Caso | Qué pasa |
@@ -41,6 +59,7 @@ Task<InvoiceLayoutLoadDto?> GetByDocumentAsync(int documentId, CancellationToken
 | Fila sin número de factura o sin LN | No se carga; va a la lista con su motivo |
 | Renglón de una factura que no está en la hoja Facturas | No se carga; va a la lista |
 | Identificador, permiso o serie de un renglón que no existe | No se carga; va a la lista |
+| LN repetido en la misma factura | Se carga el primero; los demás van a la lista |
 | Factura que ya estaba en la referencia | No se vuelve a cargar; va a la lista. Si son todas, se rechaza el archivo |
 | Celda vacía de moneda, incoterm o país de facturación | Se toma USD, DAP o USA y se avisa |
 | Celda vacía de fecha o total | Se toma la fecha de carga o la suma de los renglones y se avisa |
@@ -57,11 +76,12 @@ Los valores por omisión son los de la hoja *Descripcion* del propio layout.
 | Sin facturas / todas ya cargadas | `InvoiceLayoutEmptyException` / `InvoiceLayoutAlreadyLoadedException` |
 | Facturas de la referencia ya confirmadas | `ReferenciaNotOpenToInvoicesException` |
 
-## Base de datos (migración `AddInvoiceLayout`)
+## Base de datos (migraciones `AddInvoiceLayout` y `AddUniqueLayoutLineNumber`)
 
 - `ope_factura`: fletes, seguros, embalajes, otros incrementables, método de valoración y país de facturación.
 - `ope_renglon_factura`: LN, descripción en español, fracción (8), NICO (2) y si aplica TLC.
 - Nuevas: `ope_identificador_renglon`, `ope_permiso_renglon`, `ope_serie_renglon` y `ope_fila_no_cargada`.
+- Único `uq_ope_renglon_factura_1`: un LN por factura.
 
 ## Pendientes conocidos
 

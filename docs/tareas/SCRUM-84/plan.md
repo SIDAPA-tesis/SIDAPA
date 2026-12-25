@@ -51,10 +51,11 @@ El contrato `POST /layouts/read` no cambia.
 | `SIDAPA.application/DTOs/CustomDeclaration/Invoices/{InvoiceDetailLineDto,LoadedInvoiceDto}.cs` | cambia | LN y datos unidos; cuántos por factura |
 | `SIDAPA.application/Services/CustomDeclaration/Invoices/InvoiceQueryService.cs` | cambia | Los pasa al detalle |
 | `SIDAPA.infraestructure/Repositories/CustomDeclaration/Invoices/{InvoiceRepository,InvoiceLayoutRepository}.cs` | cambia | Los consulta y los cuenta |
-| `SIDAPA.presentation/Models/CustomDeclaration/Invoices/DatosUnidosViewModel.cs` | nuevo | Resumen y tablas por hoja |
+| `SIDAPA.presentation/Models/CustomDeclaration/Invoices/{DatosUnidosViewModel,HojaUnidaViewModel}.cs` | nuevo | Resumen y tablas por hoja |
 | `SIDAPA.presentation/Models/CustomDeclaration/Invoices/{RenglonFacturaViewModel,FacturaCargadaViewModel,ResultadoLayoutViewModel}.cs` | cambia | Usan ese resumen |
-| `SIDAPA.presentation/Views/Facturas/{_DatosUnidos,_RenglonFactura}.cshtml` | nuevo / cambia | Fila desplegable bajo el renglón |
-| `SIDAPA.presentation/Views/CargaFacturas/{Resultado,_FacturaCargada}.cshtml` | cambia | Cuántos se unieron |
+| `SIDAPA.presentation/Models/PresentacionExtenciones.cs`, `…/Invoices/FaltantesSeccionViewModel.cs` | cambia | `Enumerar` («a, b y c») pasa a ser compartido |
+| `SIDAPA.presentation/Views/Facturas/{_DatosUnidos,_RenglonFactura}.cshtml`, `wwwroot/css/vistas/facturas.css` | nuevo / cambia | Fila desplegable bajo el renglón |
+| `SIDAPA.presentation/Views/CargaFacturas/{Resultado,_FacturaCargada,Subir}.cshtml` | cambia | Cuántos se unieron; instrucciones de subida |
 | `test/**/CustomDeclaration/Invoices/*Tests.cs` | cambia / nuevo | Pruebas de las cuatro partes |
 | `docs/carga-layout-excel.md` | cambia | Documenta la unión |
 
@@ -64,9 +65,9 @@ Cada paso es un commit que compila.
 
 - [x] Compilar `dev`: el doble de `FacturasAceptacionTests` seguía con la interfaz anterior a SCRUM-82
 - [x] LN único por factura en la base, con su migración y sus pruebas contra PostgreSQL
-- [ ] El detalle de la factura y el resultado de la carga regresan lo que se unió, con pruebas
-- [ ] Las pantallas lo muestran, con pruebas
-- [ ] Aceptación con el archivo y el lector reales; documentación
+- [x] El detalle de la factura y el resultado de la carga regresan lo que se unió, con pruebas
+- [x] Las pantallas lo muestran, con pruebas
+- [x] Aceptación con el archivo y el lector reales; documentación
 
 ## Choques y dependencias con otras tareas
 
@@ -78,4 +79,4 @@ Cada paso es un commit que compila.
 
 - Validar las claves contra los apéndices 8 y 9: se hace al pasarlas a la partida del pedimento.
 - Editar o agregar identificadores, permisos y series a mano.
-- La navegación repetida de `Views/Facturas/Documento.cshtml` (va en el handoff).
+- La navegación repetida de `Views/Facturas/Documento.cshtml`. Al final sí entró en la rama: ver el reporte.
