@@ -75,6 +75,54 @@ public class InvoiceLayoutRepositoryTests(PostgresFixture db, ITestOutputHelper 
             output.WriteLine($"{row.Sheet} fila {row.RowNumber}: {row.Reason}");
         (load.Invoices.Count, load.LineCount).ShouldBe((7, 410));
         load.Invoices.Select(invoice => invoice.LineCount).ShouldBe(LineCounts);
+        // El archivo trae la hoja Identificadores vacía y, en Permisos y Series, solo filas de ejemplo de facturas que no existen.
+        load.Invoices.ShouldAllBe(invoice => invoice.IdentificadorCount + invoice.PermitCount + invoice.SeriesCount == 0);
+        load.SkippedRows.Select(row => (row.Sheet, row.RowNumber)).ShouldBe(
+            [("Permisos", 2), ("Permisos", 3), ("Permisos", 4), ("Series", 2), ("Series", 3)]);
+        load.SkippedRows.ShouldAllBe(row => row.Reason.EndsWith("no está en la hoja Facturas."));
+    }
+
+    /// <summary>SCRUM-84: el LN se repite entre facturas y puede tener huecos; solo factura + LN identifica al renglón.</summary>
+    [Fact]
+    public async Task LoadAsync_IdentificadoresPermisosYSeries_QuedanEnElRenglonDeSuFacturaYSuLn()
+    {
+        var (referenciaId, userId) = await ReferenciaAsync();
+        var layout = Layout();
+        var (first, second) = (layout[0], layout[1]);
+        LayoutInvoiceDto[] invoices =
+        [
+            first with
+            {
+                Lines =
+                [
+                    first.Lines[0] with
+                    {
+                        Identificadores = [new LayoutIdentificadorDto("TL", "EMU", null, null), new LayoutIdentificadorDto("PO", null, null, null)]
+                    },
+                    first.Lines[1] with
+                    {
+                        LineNumber = 10,
+                        Permits = [new LayoutPermitDto("C1", "FIRMA", "P-1", 5.5m, 2m)],
+                        Series = [new LayoutSeriesDto("HP", "X", "Y", "SN-1"), new LayoutSeriesDto("HP", "X", "Y", "SN-2")]
+                    }
+                ]
+            },
+            second with { Lines = [second.Lines[0] with { Series = [new LayoutSeriesDto("CISCO", null, null, "SN-3")] }] }
+        ];
+
+        InvoiceLayoutLoadDto load;
+        await using (var context = db.CreateContext())
+            load = await Service(context, new LayoutReadResultDto(invoices, [], [])).LoadAsync(Upload(referenciaId, userId), _ct);
+
+        load.Invoices.Select(invoice => (invoice.LineCount, invoice.IdentificadorCount, invoice.PermitCount, invoice.SeriesCount))
+            .ShouldBe([(2, 2, 1, 2), (1, 0, 0, 1)]);
+        var lines = await SavedLinesAsync(load, invoiceIndex: 0);
+        lines.Select(line => line.LineNumber).ShouldBe([1, 10]);
+        lines[0].Identificadores.OrderBy(item => item.Id).Select(item => (item.Code, item.Complement1)).ShouldBe([("TL", "EMU"), ("PO", null)]);
+        (lines[0].Permits.Count, lines[0].Series.Count, lines[1].Identificadores.Count).ShouldBe((0, 0, 0));
+        lines[1].Permits.ShouldHaveSingleItem().PermitNumber.ShouldBe("P-1");
+        lines[1].Series.OrderBy(item => item.Id).Select(item => item.SerialNumber).ShouldBe(["SN-1", "SN-2"]);
+        (await SavedLinesAsync(load, invoiceIndex: 1)).ShouldHaveSingleItem().Series.ShouldHaveSingleItem().SerialNumber.ShouldBe("SN-3");
     }
 
     [Fact]
@@ -279,6 +327,15 @@ public class InvoiceLayoutRepositoryTests(PostgresFixture db, ITestOutputHelper 
 
     private static InvoiceEntity Invoice(int referenciaId, string number) =>
         new() { ReferenciaId = referenciaId, InvoiceNumber = number, ReadSource = InvoiceLayoutRule.ReadSource };
+
+    // Por el repositorio que usa la pantalla de la factura, en un contexto nuevo.
+    private async Task<List<InvoiceLineEntity>> SavedLinesAsync(InvoiceLayoutLoadDto load, int invoiceIndex)
+    {
+        await using var context = db.CreateContext();
+        var invoice = await new InvoiceRepository(context)
+            .GetByDocumentIdAsync(new InvoiceKey(load.Document.DocumentId, load.Invoices[invoiceIndex].InvoiceId), _ct);
+        return invoice.ShouldNotBeNull().Lines.OrderBy(line => line.Id).ToList();
+    }
 
     private async Task<int> AddAsync(int referenciaId, int userId, params InvoiceEntity[] invoices)
     {

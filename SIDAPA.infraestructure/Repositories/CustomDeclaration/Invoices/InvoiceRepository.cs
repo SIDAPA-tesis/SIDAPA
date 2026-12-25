@@ -50,7 +50,14 @@ public class InvoiceRepository(SidapaDbContext context) : IInvoiceRepository
             .FirstOrDefaultAsync(ct);
 
     public Task<InvoiceEntity?> GetByDocumentIdAsync(InvoiceKey invoice, CancellationToken ct = default) =>
-        FindAsync(InvoicesWithDetail(), invoice, ct);
+        FindAsync(
+            InvoicesWithDetail()
+                .Include(i => i.Lines).ThenInclude(line => line.Identificadores)
+                .Include(i => i.Lines).ThenInclude(line => line.Permits)
+                .Include(i => i.Lines).ThenInclude(line => line.Series)
+                // En una sola consulta, las tres listas de cada renglón se multiplicarían entre sí.
+                .AsSplitQuery(),
+            invoice, ct);
 
     public async Task<IReadOnlyList<DocumentInvoiceDto>> GetDocumentInvoicesAsync(int documentId, CancellationToken ct = default) =>
         await context.Invoices

@@ -62,7 +62,10 @@ public class InvoiceLayoutRepository(SidapaDbContext context) : IInvoiceLayoutRe
             .Select(i => new
             {
                 i.Id, i.InvoiceNumber, i.CurrencyCode, i.ValueInCurrency, i.ReadWarnings, i.IsConfirmed,
-                Amounts = i.Lines.Select(line => line.Amount).ToList()
+                Amounts = i.Lines.Select(line => line.Amount).ToList(),
+                Identificadores = i.Lines.SelectMany(line => line.Identificadores).Count(),
+                Permits = i.Lines.SelectMany(line => line.Permits).Count(),
+                Series = i.Lines.SelectMany(line => line.Series).Count()
             })
             .ToListAsync(ct);
         var skippedRows = await context.SkippedLayoutRows
@@ -74,7 +77,7 @@ public class InvoiceLayoutRepository(SidapaDbContext context) : IInvoiceLayoutRe
         return new InvoiceLayoutLoadDto(
             document,
             invoices.Select(i => new LoadedInvoiceDto(i.Id, i.InvoiceNumber, i.Amounts.Count, i.CurrencyCode, i.ValueInCurrency,
-                InvoiceTotalRule.LinesTotal(i.Amounts), i.ReadWarnings, i.IsConfirmed)).ToList(),
+                InvoiceTotalRule.LinesTotal(i.Amounts), i.ReadWarnings, i.IsConfirmed, i.Identificadores, i.Permits, i.Series)).ToList(),
             skippedRows);
     }
 }

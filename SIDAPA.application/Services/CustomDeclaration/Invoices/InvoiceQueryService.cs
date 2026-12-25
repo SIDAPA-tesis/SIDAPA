@@ -38,8 +38,7 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
     {
         var lines = invoice.Lines
             .OrderBy(line => line.Id)
-            .Select((line, index) => new InvoiceDetailLineDto(line.Id, index + 1, line.PartNumber, line.Description, line.Quantity,
-                line.UnitCode, line.UnitPrice, line.Amount, line.OriginCountryCode, line.WeightKg, LowConfidence(line.FieldConfidence)))
+            .Select((line, index) => ToDetailLine(line, index + 1))
             .ToList();
         var linesTotal = InvoiceTotalRule.LinesTotal(lines.Select(line => line.Amount));
 
@@ -61,6 +60,29 @@ public class InvoiceQueryService(IInvoiceRepository invoices, IExpectedInvoicePr
             invoice.IsConfirmed,
             InvoiceConfirmationRule.MissingFields(invoice));
     }
+
+    private static InvoiceDetailLineDto ToDetailLine(InvoiceLineEntity line, int number) => new(
+        line.Id,
+        number,
+        line.PartNumber,
+        line.Description,
+        line.Quantity,
+        line.UnitCode,
+        line.UnitPrice,
+        line.Amount,
+        line.OriginCountryCode,
+        line.WeightKg,
+        LowConfidence(line.FieldConfidence),
+        line.LineNumber,
+        line.Identificadores.OrderBy(item => item.Id)
+            .Select(item => new InvoiceLineIdentificadorDto(item.Code, item.Complement1, item.Complement2, item.Complement3))
+            .ToList(),
+        line.Permits.OrderBy(item => item.Id)
+            .Select(item => new InvoiceLinePermitDto(item.Code, item.DischargeSignature, item.PermitNumber, item.ValueInUsd, item.Quantity))
+            .ToList(),
+        line.Series.OrderBy(item => item.Id)
+            .Select(item => new InvoiceLineSeriesDto(item.Brand, item.Model, item.Submodel, item.SerialNumber))
+            .ToList());
 
     private static Dictionary<string, decimal> LowConfidence(Dictionary<string, decimal> fieldConfidence) =>
         fieldConfidence
